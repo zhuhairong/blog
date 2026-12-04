@@ -104,7 +104,7 @@ const TOOLS: Tool[] = [
         glow: '56, 189, 248',
     },
     {
-        href: '/kanshu-xiaao.html',
+        href: '/kanshu-xiaao.html?v=4',
         title: '啃书 · 笑傲江湖（简易版）',
         desc: '《笑傲江湖》简易版英文分级读本，逐段对照译文，附带生词本与朗读，适合边读边查、反复巩固。',
         icon: '📖',
@@ -112,6 +112,16 @@ const TOOLS: Tool[] = [
         from: '#f43f5e',
         to: '#be123c',
         glow: '244, 63, 94',
+    },
+    {
+        href: '/ipad-test.html?v=1',
+        title: 'iPad 浏览器诊断',
+        desc: '检测 Safari 的 JavaScript、事件、存储与常用 API 是否正常，用于排查旧设备打不开互动页面的问题。',
+        icon: '🧪',
+        tags: ['JS 检测', '事件测试', '兼容性排查'],
+        from: '#f59e0b',
+        to: '#d97706',
+        glow: '245, 158, 11',
     },
 ];
 
