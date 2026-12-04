@@ -113,16 +113,6 @@ const TOOLS: Tool[] = [
         to: '#be123c',
         glow: '244, 63, 94',
     },
-    {
-        href: '/ipad-test.html?v=1',
-        title: 'iPad 浏览器诊断',
-        desc: '检测 Safari 的 JavaScript、事件、存储与常用 API 是否正常，用于排查旧设备打不开互动页面的问题。',
-        icon: '🧪',
-        tags: ['JS 检测', '事件测试', '兼容性排查'],
-        from: '#f59e0b',
-        to: '#d97706',
-        glow: '245, 158, 11',
-    },
 ];
 
 const FEATURED = TOOLS[0];
