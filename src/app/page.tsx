@@ -104,7 +104,7 @@ const TOOLS: Tool[] = [
         glow: '56, 189, 248',
     },
     {
-        href: '/kanshu-xiaao.html?v=4',
+        href: '/kanshu-xiaao.html?v=5',
         title: '啃书 · 笑傲江湖（简易版）',
         desc: '《笑傲江湖》简易版英文分级读本，逐段对照译文，附带生词本与朗读，适合边读边查、反复巩固。',
         icon: '📖',
