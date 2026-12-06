@@ -1,0 +1,1796 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>义务教育生物核心考点手册（2022年版课标）</title>
+<style>
+:root{
+  --bg:#f4f6fb; --card:#ffffff; --text:#1f2937; --muted:#6b7280;
+  --accent:#059669; --accent-soft:#ecfdf5; --accent2:#0d9488;
+  --border:#e5e7eb; --shadow:0 1px 3px rgba(16,24,40,.08),0 1px 2px rgba(16,24,40,.04);
+  --lv1:#16a34a; --lv1-bg:#ecfdf3; --lv2:#d97706; --lv2-bg:#fffbeb; --lv3:#dc2626; --lv3-bg:#fef2f2;
+  --tip-bg:#fffbeb; --tip-border:#f59e0b; --warn-bg:#fef2f2; --warn-border:#ef4444;
+  --formula-bg:#ecfdf5; --formula-border:#059669; --code:#065f46;
+  --sidebar-w:288px;
+}
+[data-theme="dark"]{
+  --bg:#0f172a; --card:#1e293b; --text:#e2e8f0; --muted:#94a3b8;
+  --accent:#34d399; --accent-soft:#064e3b; --accent2:#2dd4bf;
+  --border:#334155; --shadow:0 1px 3px rgba(0,0,0,.4);
+  --lv1:#4ade80; --lv1-bg:#052e16; --lv2:#fbbf24; --lv2-bg:#451a03; --lv3:#f87171; --lv3-bg:#450a0a;
+  --tip-bg:#422006; --tip-border:#f59e0b; --warn-bg:#450a0a; --warn-border:#ef4444;
+  --formula-bg:#064e3b; --formula-border:#34d399; --code:#a7f3d0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+section.theme,.sub{scroll-margin-top:76px}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",sans-serif;background:var(--bg);color:var(--text);line-height:1.75;font-size:15px}
+a{color:var(--accent);text-decoration:none}
+sub,sup{font-size:.72em}
+
+/* ===== 布局 ===== */
+.layout{display:flex;min-height:100vh}
+#sidebar{width:var(--sidebar-w);flex:0 0 var(--sidebar-w);background:var(--card);border-right:1px solid var(--border);position:fixed;top:0;bottom:0;left:0;overflow-y:auto;z-index:50;padding:18px 14px 40px}
+#main{flex:1;margin-left:var(--sidebar-w);min-width:0}
+#menuBtn{display:none}
+
+/* ===== 侧栏 ===== */
+.brand{padding:4px 8px 14px;border-bottom:1px solid var(--border);margin-bottom:12px}
+.brand h1{font-size:17px;line-height:1.4}
+.brand p{font-size:12px;color:var(--muted);margin-top:4px}
+#nav a{display:block;padding:5px 10px;border-radius:8px;color:var(--text);font-size:13.5px}
+#nav a.lv1{font-weight:700;margin-top:8px;font-size:14px}
+#nav a.lv2{padding-left:24px;color:var(--muted);font-size:13px}
+#nav a:hover{background:var(--accent-soft)}
+#nav a.active{background:var(--accent);color:#fff}
+[data-theme="dark"] #nav a.active{color:#0f172a}
+.side-stats{margin-top:18px;padding:10px;border-top:1px solid var(--border);font-size:12.5px;color:var(--muted)}
+
+/* ===== 顶栏 ===== */
+#topbar{position:sticky;top:0;z-index:40;background:var(--bg);border-bottom:1px solid var(--border);padding:12px 28px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#searchBox{flex:1;min-width:200px;max-width:420px;position:relative}
+#search{width:100%;padding:8px 12px 8px 34px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);font-size:14px;outline:none}
+#search:focus{border-color:var(--accent)}
+#searchBox::before{content:"🔍";position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:13px;opacity:.6}
+.btn{padding:7px 13px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);font-size:13px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+select.btn{appearance:auto}
+#resultInfo{font-size:12.5px;color:var(--muted);min-width:0}
+.prog-wrap{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+.prog-bar{width:130px;height:8px;border-radius:99px;background:var(--border);overflow:hidden}
+.prog-fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px;transition:width .3s}
+
+/* ===== 正文 ===== */
+#content{padding:26px 32px 90px;max-width:980px}
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-radius:16px;padding:26px 30px;margin-bottom:26px}
+.hero h2{font-size:24px;margin-bottom:8px}
+.hero p{opacity:.92;font-size:14px;max-width:760px}
+.hero .stats{display:flex;gap:22px;margin-top:14px;flex-wrap:wrap}
+.hero .stat b{font-size:20px;display:block}
+.hero .stat span{font-size:12px;opacity:.85}
+
+section.theme{margin-bottom:44px}
+.theme-head{display:flex;align-items:baseline;gap:12px;border-bottom:3px solid var(--accent);padding-bottom:8px;margin-bottom:6px}
+.theme-head .num{font-size:30px;font-weight:800;color:var(--accent)}
+.theme-head h2{font-size:22px}
+.theme-head .sec-prog{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
+.theme-desc{color:var(--muted);font-size:13.5px;margin:8px 0 18px}
+.sub{margin-bottom:30px}
+.sub-head{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;padding:8px 12px;background:var(--accent-soft);border-radius:10px;margin-bottom:14px}
+.sub-head h3{font-size:17px;color:var(--accent)}
+.sub-head .toggle{margin-left:auto;font-size:12px;color:var(--muted)}
+.sub-body.collapsed{display:none}
+
+/* ===== 知识卡片 ===== */
+details.kp{background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:12px;box-shadow:var(--shadow);overflow:hidden}
+details.kp>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 16px;font-weight:700;font-size:15px}
+details.kp>summary::-webkit-details-marker{display:none}
+details.kp>summary::before{content:"▸";color:var(--accent);transition:transform .2s;flex:0 0 auto}
+details.kp[open]>summary::before{transform:rotate(90deg)}
+details.kp>summary:hover{background:var(--accent-soft)}
+.kp-body{padding:4px 18px 16px;border-top:1px dashed var(--border)}
+.kp-body p{margin:8px 0}
+.kp-body ul,.kp-body ol{margin:8px 0 8px 22px}
+.kp-body li{margin:4px 0}
+.badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap;flex:0 0 auto}
+.badge.lv1{color:var(--lv1);background:var(--lv1-bg)}
+.badge.lv2{color:var(--lv2);background:var(--lv2-bg)}
+.badge.lv3{color:var(--lv3);background:var(--lv3-bg)}
+.badge.tag{color:var(--accent2);background:transparent;border:1px solid var(--accent2)}
+.done-box{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);font-weight:400;cursor:pointer;flex:0 0 auto}
+.done-box input{width:16px;height:16px;accent-color:var(--accent);cursor:pointer}
+details.kp.mastered{border-color:var(--lv1);opacity:.82}
+details.kp.mastered>summary .kp-title{text-decoration:line-through;text-decoration-color:var(--lv1);text-decoration-thickness:2px}
+
+.formula{background:var(--formula-bg);border-left:4px solid var(--formula-border);border-radius:0 10px 10px 0;padding:10px 14px;margin:10px 0;font-size:15.5px}
+.formula b{color:var(--code)}
+.formula .note{display:block;font-size:12.5px;color:var(--muted);margin-top:4px}
+.tip{background:var(--tip-bg);border-left:4px solid var(--tip-border);border-radius:0 10px 10px 0;padding:9px 14px;margin:10px 0;font-size:13.5px}
+.tip::before{content:"💡 点拨 ";font-weight:700}
+.warn{background:var(--warn-bg);border-left:4px solid var(--warn-border);border-radius:0 10px 10px 0;padding:9px 14px;margin:10px 0;font-size:13.5px}
+.warn::before{content:"⚠️ 易错 ";font-weight:700}
+.exp-meta{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.exp-meta span{font-size:12.5px;background:var(--accent-soft);color:var(--accent);padding:3px 10px;border-radius:99px}
+.exp-no{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;font-weight:700;flex:0 0 auto}
+
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px;background:var(--card)}
+th,td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--accent);font-weight:700;white-space:nowrap}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--bg) 55%,var(--card))}
+.tbl-wrap{overflow-x:auto}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:10px 0}
+.kv .cell{background:var(--accent-soft);border-radius:10px;padding:8px 12px;font-size:13.5px}
+.kv .cell b{color:var(--accent)}
+
+footer{padding:26px 32px 60px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--border);max-width:980px}
+#toTop{position:fixed;right:26px;bottom:26px;width:42px;height:42px;border-radius:50%;border:none;background:var(--accent);color:#fff;font-size:18px;cursor:pointer;box-shadow:var(--shadow);display:none;z-index:60}
+.hidden{display:none!important}
+mark{background:#fde68a;color:inherit;padding:0 2px;border-radius:3px}
+[data-theme="dark"] mark{background:#a16207;color:#fff}
+
+@media (max-width:920px){
+  #sidebar{transform:translateX(-100%);transition:transform .25s;box-shadow:var(--shadow)}
+  #sidebar.open{transform:translateX(0)}
+  #main{margin-left:0}
+  #menuBtn{display:inline-block}
+  #content{padding:18px 14px 70px}
+  #topbar{padding:10px 14px}
+}
+@media print{
+  #sidebar,#topbar,#toTop,.done-box,.sub-head .toggle{display:none!important}
+  #main{margin-left:0}
+  body{background:#fff;font-size:12px}
+  details.kp{box-shadow:none;break-inside:avoid}
+  .hero{background:#ecfdf5!important;color:#1f2937!important;-webkit-print-color-adjust:exact}
+  #content{max-width:none;padding:0}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<aside id="sidebar">
+  <div class="brand">
+    <h1>义务教育生物<br>核心考点手册</h1>
+    <p>依据《义务教育生物学课程标准（2022年版）》七大主题整理 · 由浅入深</p>
+  </div>
+  <nav id="nav">
+    <a class="lv1" href="#sec1">一、生物体的结构层次</a>
+    <a class="lv2" href="#s1-1">1.1 细胞的结构与功能</a>
+    <a class="lv2" href="#s1-2">1.2 细胞分裂与分化</a>
+    <a class="lv2" href="#s1-3">1.3 显微镜的使用（微专题）</a>
+    <a class="lv2" href="#s1-4">1.4 扩展与初高衔接</a>
+    <a class="lv1" href="#sec2">二、生物的多样性</a>
+    <a class="lv2" href="#s2-1">2.1 植物的主要类群</a>
+    <a class="lv2" href="#s2-2">2.2 动物的主要类群</a>
+    <a class="lv2" href="#s2-3">2.3 微生物</a>
+    <a class="lv2" href="#s2-4">2.4 生物多样性及其保护</a>
+    <a class="lv2" href="#s2-5">2.5 扩展与生命观念</a>
+    <a class="lv1" href="#sec3">三、生物与环境</a>
+    <a class="lv2" href="#s3-1">3.1 生态因素</a>
+    <a class="lv2" href="#s3-2">3.2 生态系统的组成</a>
+    <a class="lv2" href="#s3-3">3.3 食物链与能量流动</a>
+    <a class="lv2" href="#s3-4">3.4 生物圈与扩展</a>
+    <a class="lv1" href="#sec4">四、植物的生活</a>
+    <a class="lv2" href="#s4-1">4.1 种子萌发与植株生长</a>
+    <a class="lv2" href="#s4-2">4.2 开花和结果</a>
+    <a class="lv2" href="#s4-3">4.3 蒸腾作用</a>
+    <a class="lv2" href="#s4-4">4.4 光合作用与呼吸作用</a>
+    <a class="lv2" href="#s4-5">4.5 三大生理作用综合（难点）</a>
+    <a class="lv2" href="#s4-6">4.6 扩展与初高衔接</a>
+    <a class="lv1" href="#sec5">五、人体生理与健康</a>
+    <a class="lv2" href="#s5-1">5.1 人体的营养（消化吸收）</a>
+    <a class="lv2" href="#s5-2">5.2 人体的呼吸</a>
+    <a class="lv2" href="#s5-3">5.3 物质的运输（血液循环）</a>
+    <a class="lv2" href="#s5-4">5.4 废物的排出（泌尿）</a>
+    <a class="lv2" href="#s5-5">5.5 生命活动的调节</a>
+    <a class="lv2" href="#s5-6">5.6 传染病与免疫</a>
+    <a class="lv2" href="#s5-7">5.7 用药、急救与健康</a>
+    <a class="lv2" href="#s5-8">5.8 扩展与初高衔接</a>
+    <a class="lv1" href="#sec6">六、遗传与进化</a>
+    <a class="lv2" href="#s6-1">6.1 生殖和发育</a>
+    <a class="lv2" href="#s6-2">6.2 基因的遗传</a>
+    <a class="lv2" href="#s6-3">6.3 变异与进化</a>
+    <a class="lv2" href="#s6-4">6.4 扩展与初高衔接</a>
+    <a class="lv1" href="#sec7">七、生物学与社会·跨学科实践</a>
+    <a class="lv2" href="#s7-1">7.1 模型制作</a>
+    <a class="lv2" href="#s7-2">7.2 发酵食品制作</a>
+    <a class="lv2" href="#s7-3">7.3 植物栽培与动物饲养</a>
+  </nav>
+  <div class="side-stats" id="sideStats"></div>
+</aside>
+
+<div id="main">
+  <div id="topbar">
+    <a class="btn" id="homeLink" href="./" title="返回站点主页">🏠 返回站点主页</a>
+    <button class="btn" id="menuBtn">☰ 目录</button>
+    <div id="searchBox"><input id="search" type="search" placeholder="搜索考点、结构、生理过程…（如：光合作用、血液循环）"></div>
+    <select class="btn" id="levelFilter" title="按难度筛选">
+      <option value="0">全部难度</option>
+      <option value="1">★ 基础</option>
+      <option value="2">★★ 提升</option>
+      <option value="3">★★★ 冲刺</option>
+    </select>
+    <button class="btn" id="expandAll">全部展开</button>
+    <button class="btn" id="collapseAll">全部收起</button>
+    <button class="btn" id="themeBtn" title="切换深色/浅色">🌓 主题</button>
+    <button class="btn" id="printBtn" title="打印/存为PDF">🖨 打印</button>
+    <button class="btn" id="resetBtn" title="清空学习进度">↺ 重置进度</button>
+    <div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" id="progFill"></div></div><span id="progText">0%</span></div>
+    <span id="resultInfo"></span>
+  </div>
+
+  <div id="content">
+    <div class="hero">
+      <h2>中考生物系统复习手册</h2>
+      <p>本手册依据《义务教育生物学课程标准（2022年版）》七大主题编排：<b>生物体的结构层次</b>、<b>生物的多样性</b>、<b>生物与环境</b>、<b>植物的生活</b>、<b>人体生理与健康</b>、<b>遗传与进化</b>、<b>生物学与社会·跨学科实践</b>。每个考点标注难度（★基础 → ★★提升 → ★★★冲刺），请按顺序由浅入深复习；勾选"已掌握"自动记录进度（保存在本机浏览器中）。支持搜索、筛选、打印。各主题另设<b>"微专题"</b>（高频难点方法）、<b>"扩展"</b>卡片（生活科技、前沿科学、初高衔接），供学有余力者深化、考前冲刺。</p>
+      <div class="stats">
+        <div class="stat"><b id="statKp">-</b><span>知识考点</span></div>
+        <div class="stat"><b id="statSub">-</b><span>微专题小节</span></div>
+        <div class="stat"><b>7</b><span>课标主题</span></div>
+      </div>
+    </div>
+    <!-- ==================== 主题一：生物体的结构层次 ==================== -->
+    <section class="theme" id="sec1">
+      <div class="theme-head"><span class="num">一</span><h2>生物体的结构层次</h2><span class="sec-prog"></span></div>
+      <p class="theme-desc">细胞是生物体结构和功能的基本单位；细胞分裂、分化形成组织、器官、系统和生物体。本主题是整个生物学的微观基础。</p>
+
+      <div class="sub" id="s1-1">
+        <div class="sub-head"><h3>1.1 细胞的结构与功能</h3><span class="toggle">点击折叠/展开</span></div>
+        <div class="sub-body">
+
+          <details class="kp" data-level="1">
+            <summary><span class="kp-title">细胞是生物体结构和功能的基本单位</span><span class="badge lv1">★ 基础</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p>除病毒外，生物体都是由<b>细胞</b>构成的。细胞是生物体<b>结构</b>和<b>功能</b>的基本单位。</p>
+              <p><b>生物体分类：</b>单细胞生物（如草履虫、酵母菌、衣藻——一个细胞就是一个个体）和多细胞生物（如人、植物——由成千上万个细胞分化协作构成）。</p>
+              <div class="tip">显微镜是观察细胞的基本工具。最早发现细胞的是英国科学家<b>罗伯特·虎克</b>（观察的是软木塞的死细胞壁）。</div>
+            </div>
+          </details>
+
+          <details class="kp" data-level="1">
+            <summary><span class="kp-title">动植物细胞结构对比</span><span class="badge lv1">★ 基础</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <div class="tbl-wrap"><table>
+                <tr><th>结构</th><th>植物细胞</th><th>动物细胞</th><th>功能</th></tr>
+                <tr><td><b>细胞壁</b></td><td>有</td><td>无</td><td>保护和支持细胞</td></tr>
+                <tr><td><b>细胞膜</b></td><td>有</td><td>有</td><td>控制物质进出（让有用物质进入，挡住无用物质，排出废物）</td></tr>
+                <tr><td><b>细胞核</b></td><td>有</td><td>有</td><td>含有遗传物质，是生命活动的控制中心</td></tr>
+                <tr><td><b>细胞质</b></td><td>有</td><td>有</td><td>生命活动的主要场所，内含各种细胞器</td></tr>
+                <tr><td><b>线粒体</b></td><td>有</td><td>有</td><td>呼吸作用场所，分解有机物释放能量</td></tr>
+                <tr><td><b>叶绿体</b></td><td><b>绿色部位有</b></td><td>无</td><td>光合作用场所，把光能转化为化学能</td></tr>
+                <tr><td><b>液泡</b></td><td>有（成熟植物细胞）</td><td>无（或很小）</td><td>内含细胞液（溶解着色素、糖分等物质）</td></tr>
+              </table></div>
+              <div class="warn"><b>叶绿体并非所有植物细胞都有！</b>只有植物<b>绿色部位</b>的细胞才有叶绿体，如根尖细胞、表皮细胞（不含叶绿体）就没有。判断依据：是否绿色、是否进行光合作用。</div>
+            </div>
+          </details>
+
+          <details class="kp" data-level="2">
+            <summary><span class="kp-title">细胞核是控制中心（克隆羊多莉）</span><span class="badge lv2">★★ 提升</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>细胞核</b>内含有容易被碱性染料染成深色的<b>染色体</b>，染色体由 <b>DNA 和蛋白质</b>组成，DNA 上有控制性状的<b>基因</b>。</p>
+              <p><b>克隆羊多莉实验：</b>多莉的样貌与<b>提供细胞核</b>的母羊几乎完全相同，说明<b>细胞核控制着生物的发育和遗传</b>，遗传信息主要存在于细胞核中。</p>
+              <div class="tip">记忆：细胞核 = "控制中心"，染色体 = "遗传物质载体"，DNA = "遗传信息文件"，基因 = "决定性状的一段指令"。从大到小：细胞核 &gt; 染色体 &gt; DNA &gt; 基因。</div>
+            </div>
+          </details>
+
+        </div>
+      </div>
+
+      <div class="sub" id="s1-2">
+        <div class="sub-head"><h3>1.2 细胞分裂与分化</h3><span class="toggle">点击折叠/展开</span></div>
+        <div class="sub-body">
+
+          <details class="kp" data-level="2">
+            <summary><span class="kp-title">细胞分裂</span><span class="badge lv2">★★ 提升</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>过程：</b>细胞分裂时，<b>细胞核先一分为二</b>，随后细胞质分成两份，每份各含一个细胞核；最后形成新的细胞膜（植物细胞还形成新的细胞壁），一个细胞变成两个。</p>
+              <p><b>关键变化：</b>分裂过程中，<b>染色体先复制（加倍），再均分到两个新细胞中</b>。这样保证了新旧细胞含有<b>相同形态和数目</b>的染色体，遗传物质保持稳定。</p>
+              <div class="formula"><b>结果：</b>细胞数目增多；<b>遗传物质先复制后均分</b>，新细胞与原细胞遗传物质相同。<span class="note">若分裂后染色体不复制就均分，子细胞遗传物质会减半——这是常见易错点。</span></div>
+            </div>
+          </details>
+
+          <details class="kp" data-level="2">
+            <summary><span class="kp-title">细胞分化与组织形成</span><span class="badge lv2">★★ 提升</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>细胞分化：</b>在个体发育过程中，一个或一种细胞通过分裂产生的后代，在<b>形态、结构和生理功能</b>上发生差异性变化，这个过程叫细胞分化。</p>
+              <p><b>关键点：</b>细胞分化<b>遗传物质不改变</b>，只是<b>形态、结构和功能</b>发生改变。细胞分化形成不同的<b>组织</b>。</p>
+              <p><b>植物的主要组织：</b>保护组织（如表皮）、营养组织（如叶肉）、输导组织（导管运水和无机盐、筛管运有机物）、分生组织（能分裂）、机械组织。</p>
+              <p><b>动物的基本组织：</b>上皮组织、结缔组织（如血液、骨）、肌肉组织、神经组织。</p>
+              <div class="warn">细胞分裂使细胞<b>数目增多</b>，细胞分化使细胞<b>种类增多</b>（形成组织）。两者常结合考查，注意区分。</div>
+            </div>
+          </details>
+
+          <details class="kp" data-level="1">
+            <summary><span class="kp-title">动植物体结构层次对比</span><span class="badge lv1">★ 基础</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <div class="tbl-wrap"><table>
+                <tr><th>层次</th><th>植物体</th><th>人体（动物体）</th></tr>
+                <tr><td>基本单位</td><td>细胞</td><td>细胞</td></tr>
+                <tr><td> → </td><td>组织</td><td>组织</td></tr>
+                <tr><td> → </td><td>器官</td><td>器官</td></tr>
+                <tr><td> → </td><td><b>植物体</b>（无系统）</td><td><b>系统 → 人体</b></td></tr>
+              </table></div>
+              <p><b>植物：</b>细胞 → 组织 → 器官 → 植物体（绿色开花植物有六大器官：根、茎、叶属营养器官；花、果实、种子属生殖器官）。</p>
+              <p><b>动物（人）：</b>细胞 → 组织 → 器官 → 系统 → 动物体（人体有八大系统）。</p>
+              <div class="warn"><b>植物没有"系统"这一层次！</b>这是动植物结构层次对比的最高频考点。</div>
+            </div>
+          </details>
+
+        </div>
+      </div>
+
+      <div class="sub" id="s1-3">
+        <div class="sub-head"><h3>1.3 显微镜的使用与成像规律（微专题）</h3><span class="toggle">点击折叠/展开</span></div>
+        <div class="sub-body">
+
+          <details class="kp" data-level="1">
+            <summary><span class="kp-title">显微镜结构与使用步骤</span><span class="badge lv1">★ 基础</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>使用步骤（五步）：</b></p>
+              <ol>
+                <li><b>取镜和安放：</b>右手握镜臂，左手托镜座，放在实验台略偏左处。</li>
+                <li><b>对光：</b>转动转换器使低倍物镜对准通光孔，选大光圈，左眼注视目镜，右眼睁开，转动反光镜看到<b>明亮的圆形视野</b>。</li>
+                <li><b>放置玻片标本：</b>用压片夹固定，标本正对通光孔中心。</li>
+                <li><b>调焦：</b>转动粗准焦螺旋，使镜筒<b>缓缓下降</b>（眼睛从侧面看物镜，防止压碎玻片），再左眼注视目镜，<b>反向缓缓上升</b>直到看清物像；略转细准焦螺旋使物像更清晰。</li>
+                <li><b>整理收镜。</b></li>
+              </ol>
+              <div class="warn">调焦顺序：<b>先降后升</b>。下降时眼睛一定要<b>从侧面看物镜</b>，避免物镜压碎玻片、损伤镜头。</div>
+            </div>
+          </details>
+
+          <details class="kp" data-level="2">
+            <summary><span class="kp-title">显微镜成像规律（倒像与移动方向）</span><span class="badge lv2">★★ 提升</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>成像特点：</b>显微镜成的是<b>倒立的虚像</b>（上下颠倒、左右相反），相当于把图像旋转 180°。</p>
+              <p><b>移动规律：</b>物像移动方向与玻片移动方向<b>相反</b>。即"偏哪往哪移"——物像偏视野哪个方向，就把玻片往哪个方向移，才能把它移到视野中央。</p>
+              <div class="kv">
+                <div class="cell"><b>例1：</b>物像在视野左下方 → 往<b>左下方</b>移动玻片</div>
+                <div class="cell"><b>例2：</b>视野中看到"p" → 实际是"<b>d</b>"</div>
+                <div class="cell"><b>例3：</b>视野中看到"bd" → 实际是"<b>pq</b>"（旋转180°）</div>
+              </div>
+              <div class="tip">判断实际字母的方法：把字母写在纸上，旋转 180° 看，或者从纸的背面透光看（镜像原理）。</div>
+            </div>
+          </details>
+
+          <details class="kp" data-level="2">
+            <summary><span class="kp-title">放大倍数与视野明暗、细胞数目关系</span><span class="badge lv2">★★ 提升</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>放大倍数 = 目镜倍数 × 物镜倍数</b>（注意是乘积，不是和）。</p>
+              <div class="tbl-wrap"><table>
+                <tr><th>放大倍数</th><th>细胞体积</th><th>细胞数目</th><th>视野亮度</th><th>视野范围</th></tr>
+                <tr><td>低倍镜</td><td>小</td><td><b>多</b></td><td><b>亮</b></td><td>大</td></tr>
+                <tr><td>高倍镜</td><td>大</td><td><b>少</b></td><td><b>暗</b></td><td>小</td></tr>
+              </table></div>
+              <p><b>规律：</b>放大倍数越<b>大</b> → 细胞体积越<b>大</b>、细胞数目越<b>少</b>、视野越<b>暗</b>、观察范围越<b>小</b>。（数目、亮度与放大倍数成<b>反比</b>关系）</p>
+              <p><b>高倍镜使用步骤：</b>在低倍镜下找到物像并移到视野中央 → 转动转换器换高倍物镜 → 调节光圈（大）和反光镜（凹面）使视野变亮 → 调节<b>细准焦螺旋</b>使物像清晰（高倍镜下<b>不能</b>用粗准焦螺旋）。</p>
+              <div class="warn">换高倍镜后<b>只能用细准焦螺旋</b>调焦，不能用粗准焦螺旋（防止压碎玻片、损坏镜头）。</div>
+            </div>
+          </details>
+
+          <details class="kp" data-level="2">
+            <summary><span class="kp-title">视野中污点位置判断</span><span class="badge lv2">★★ 提升</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p>污点只可能存在于<b>目镜、物镜、玻片标本</b>三个位置之一。判断用<b>排除法</b>：</p>
+              <ol>
+                <li><b>移动玻片</b>：污点动 → 在<b>玻片</b>上；污点不动 → 不在玻片上。</li>
+                <li><b>转动目镜</b>：污点动 → 在<b>目镜</b>上；污点不动 → 不在目镜上。</li>
+                <li>若移动玻片和转动目镜污点都不动 → 污点在<b>物镜</b>上。</li>
+              </ol>
+              <div class="tip">记忆口诀："动玻片、转目镜，都不动则在物镜"。三步排除，必拿分。</div>
+            </div>
+          </details>
+
+        </div>
+      </div>
+
+      <div class="sub" id="s1-4">
+        <div class="sub-head"><h3>1.4 扩展与初高衔接</h3><span class="toggle">点击折叠/展开</span></div>
+        <div class="sub-body">
+
+          <details class="kp" data-level="3">
+            <summary><span class="kp-title">扩展：干细胞与再生医学</span><span class="badge lv3">★★★ 冲刺</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>干细胞</b>是一类具有<b>分裂和分化</b>能力的细胞，能分化成多种功能细胞。利用细胞分化原理，未来可培养干细胞修复受损的组织与器官（再生医学），如治疗白血病（骨髓造血干细胞移植）。</p>
+              <p><b>癌细胞：</b>具有<b>无限分裂</b>的特性（不受控制地持续分裂），且形态结构发生显著变化，容易扩散转移。健康生活方式（远离吸烟、辐射、污染）可预防细胞癌变。</p>
+              <div class="tip">联系考点：干细胞利用的是<b>细胞分裂和分化</b>原理；癌细胞是<b>细胞异常分裂</b>的结果。</div>
+            </div>
+          </details>
+
+          <details class="kp" data-level="3">
+            <summary><span class="kp-title">初高衔接：原核细胞与真核细胞</span><span class="badge lv3">★★★ 冲刺</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p>按有无<b>成形的细胞核</b>，细胞可分为两类：</p>
+              <div class="tbl-wrap"><table>
+                <tr><th>类别</th><th>细胞核</th><th>代表生物</th></tr>
+                <tr><td><b>原核细胞</b></td><td>无成形细胞核（只有拟核）</td><td>细菌、蓝藻</td></tr>
+                <tr><td><b>真核细胞</b></td><td>有成形细胞核（有核膜）</td><td>动物、植物、真菌</td></tr>
+              </table></div>
+              <p>初中阶段只需初步了解这一区别；高中将深入学习细胞器的分工协作与有丝分裂过程。</p>
+              <div class="tip">联系考点：细菌无成形细胞核（主题二会再讲），这是区分细菌与真菌（有细胞核）的关键。</div>
+            </div>
+          </details>
+
+        </div>
+      </div>
+    </section>
+    <!-- ==================== 主题二：生物的多样性 ==================== -->
+    <section class="theme" id="sec2">
+      <div class="theme-head"><span class="num">二</span><h2>生物的多样性</h2><span class="sec-prog"></span></div>
+      <p class="theme-desc">生物的分类、植物与动物的主要类群、微生物，以及生物多样性及其保护。核心生命观念：结构与功能相适应、生物进化由低等到高等。</p>
+
+      <div class="sub" id="s2-1">
+        <div class="sub-head"><h3>2.1 植物的主要类群</h3><span class="toggle">点击折叠/展开</span></div>
+        <div class="sub-body">
+
+          <details class="kp" data-level="1">
+            <summary><span class="kp-title">植物四大类群演化梯度</span><span class="badge lv1">★ 基础</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <div class="tbl-wrap"><table>
+                <tr><th>类群</th><th>结构特点</th><th>生殖方式</th><th>代表</th></tr>
+                <tr><td><b>藻类植物</b></td><td>无根、茎、叶分化，大多生活在水中</td><td>孢子生殖</td><td>衣藻、水绵、海带、紫菜</td></tr>
+                <tr><td><b>苔藓植物</b></td><td>有茎、叶，有<b>假根</b>；叶只有一层细胞，可<b>监测空气污染</b></td><td>孢子生殖</td><td>葫芦藓、墙藓、地钱</td></tr>
+                <tr><td><b>蕨类植物</b></td><td>有根、茎、叶，有<b>输导组织</b>（所以长得较高大）</td><td>孢子生殖（蕨类背面有孢子囊）</td><td>肾蕨、满江红、卷柏</td></tr>
+                <tr><td><b>种子植物</b></td><td>能产生种子，种子繁殖（适应陆地能力最强）</td><td><b>种子生殖</b></td><td>玉米、银杏、大豆、松</td></tr>
+              </table></div>
+              <p><b>演化趋势：</b>藻类 → 苔藓 → 蕨类 → 种子植物，结构由简单到复杂，生殖逐渐<b>摆脱了对水的依赖</b>（种子植物完全适应陆地生活）。</p>
+              <div class="tip">苔藓植物叶只有一层细胞，二氧化硫等有毒气体可从背腹两面侵入，因此常被当作<b>监测空气污染程度的指示植物</b>。</div>
+            </div>
+          </details>
+
+          <details class="kp" data-level="2">
+            <summary><span class="kp-title">裸子植物与被子植物</span><span class="badge lv2">★★ 提升</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p>种子植物根据<b>种子外有无果皮包被</b>分为两类：</p>
+              <div class="tbl-wrap"><table>
+                <tr><th>类群</th><th>种子特点</th><th>代表</th></tr>
+                <tr><td><b>裸子植物</b></td><td>种子<b>裸露</b>，无果皮包被（种子是裸的）</td><td>松、柏、银杏、银杉、苏铁</td></tr>
+                <tr><td><b>被子植物</b></td><td>种子有<b>果皮包被</b>（形成果实），最高等的植物类群</td><td>绿色开花植物（玉米、桃、大豆等）</td></tr>
+              </table></div>
+              <p><b>被子植物特有：<u>双受精</u></b>——花粉管中的两个精子，一个与卵细胞结合形成受精卵，另一个与极核结合形成受精极核。这是被子植物特有的现象。</p>
+              <div class="warn">"白果"是银杏的种子（外面肉质部分是外种皮，不是果皮），所以银杏是<b>裸子植物</b>。判断依据：看种子是否被果皮包被，不能只看名字。</div>
+            </div>
+          </details>
+
+        </div>
+      </div>
+
+      <div class="sub" id="s2-2">
+        <div class="sub-head"><h3>2.2 动物的主要类群</h3><span class="toggle">点击折叠/展开</span></div>
+        <div class="sub-body">
+
+          <details class="kp" data-level="1">
+            <summary><span class="kp-title">无脊椎动物与脊椎动物</span><span class="badge lv1">★ 基础</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p>根据体内有无<b>脊柱</b>，动物分为两大类：</p>
+              <div class="kv">
+                <div class="cell"><b>无脊椎动物</b>：体内无脊柱，占动物种类约 95%。如腔肠动物（水螅）、扁形动物（涡虫）、线形动物（蛔虫）、环节动物（蚯蚓）、软体动物（河蚌、乌贼）、节肢动物（昆虫、虾、蟹）。</div>
+                <div class="cell"><b>脊椎动物</b>：体内有脊柱。包括鱼类、两栖类、爬行类、鸟类、哺乳类五大类。</div>
+              </div>
+              <div class="tip">节肢动物是动物界中<b>种类最多</b>的类群，特征：体表有坚韧的外骨骼，身体和附肢都分节。</div>
+            </div>
+          </details>
+
+          <details class="kp" data-level="1">
+            <summary><span class="kp-title">脊椎动物五大类群主要特征</span><span class="badge lv1">★ 基础</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <div class="tbl-wrap"><table>
+                <tr><th>类群</th><th>主要特征</th><th>呼吸器官</th><th>代表</th></tr>
+                <tr><td><b>鱼类</b></td><td>生活在水中，用<b>鳃</b>呼吸，用<b>鳍</b>游泳，身体流线型，侧线感知水流</td><td>鳃</td><td>青鱼、草鱼、鲢鱼、鳙鱼</td></tr>
+                <tr><td><b>两栖类</b></td><td>幼体水中生活用鳃，成体水陆两栖用<b>肺</b>（<b>皮肤辅助</b>），生殖发育离不开水</td><td>幼体鳃 / 成体肺+皮肤</td><td>青蛙、蟾蜍、大鲵、蝾螈</td></tr>
+                <tr><td><b>爬行类</b></td><td><b>真正陆生</b>的脊椎动物，体表覆盖角质的鳞片或甲（防水分散失），卵有坚韧卵壳</td><td>肺</td><td>蜥蜴、蛇、龟、鳄鱼</td></tr>
+                <tr><td><b>鸟类</b></td><td>体表被羽毛，前肢变成翼，<b>双重呼吸</b>（气囊辅助肺），骨骼轻、胸肌发达，恒温</td><td>肺（气囊辅助）</td><td>家鸽、鸡、鸭、鸵鸟</td></tr>
+                <tr><td><b>哺乳类</b></td><td><b>胎生、哺乳</b>（提高后代成活率），体表被毛，牙齿分化，恒温</td><td>肺</td><td>家兔、狼、鲸、蝙蝠、人</td></tr>
+              </table></div>
+              <div class="warn">两类易错：①<b>鲸、海豚</b>虽生活在水中，但<b>胎生哺乳、用肺呼吸</b>，是哺乳动物不是鱼；②<b>蝙蝠</b>能飞但<b>胎生哺乳</b>，是哺乳动物不是鸟；③<b>企鹅、鸵鸟</b>是鸟但不会飞。</div>
+            </div>
+          </details>
+
+          <details class="kp" data-level="2">
+            <summary><span class="kp-title">动物结构与功能相适应</span><span class="badge lv2">★★ 提升</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>核心生命观念：</b>动物的形态结构总是与其功能、生活环境相适应的。</p>
+              <div class="kv">
+                <div class="cell"><b>鱼类</b>：鳃丝丰富毛细血管（水中气体交换）、侧线感知水流和测定方向、流线型减少阻力</div>
+                <div class="cell"><b>鸟类</b>：双重呼吸（气囊辅助，吸气和呼气时肺都能气体交换，供氧能力强，适应飞行耗能大）、骨薄中空、胸肌发达牵动两翼</div>
+                <div class="cell"><b>哺乳类</b>：胎生哺乳为胚胎和幼体提供稳定营养和保护，大大提高成活率</div>
+                <div class="cell"><b>爬行类</b>：角质鳞片/甲防止体内水分蒸发，是真正适应陆地生活的关键</div>
+              </div>
+              <div class="tip">"结构与功能相适应"是贯穿整个生物学的核心观点，中考常以"下列结构与其功能对应正确的是"形式考查。</div>
+            </div>
+          </details>
+
+        </div>
+      </div>
+
+      <div class="sub" id="s2-3">
+        <div class="sub-head"><h3>2.3 微生物（细菌、真菌、病毒）</h3><span class="toggle">点击折叠/展开</span></div>
+        <div class="sub-body">
+
+          <details class="kp" data-level="1">
+            <summary><span class="kp-title">细菌</span><span class="badge lv1">★ 基础</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>结构：</b>单细胞生物，有细胞壁、细胞膜、细胞质，<b>无成形的细胞核</b>（只有 DNA 集中的区域，属原核生物）。</p>
+              <p><b>生殖：</b><b>分裂生殖</b>（一分为二，速度很快）。</p>
+              <p><b>芽孢：</b>有些细菌在环境恶劣时形成圆形休眠体叫芽孢，芽孢是<b>休眠体而非生殖细胞</b>，对不良环境有极强抵抗力。</p>
+              <div class="warn"><b>芽孢不是生殖细胞！</b>一个细菌形成一个芽孢，一个芽孢只形成一个细菌，数量没增加，所以芽孢是休眠体（帮助度过不良环境），不是繁殖方式。</div>
+            </div>
+          </details>
+
+          <details class="kp" data-level="1">
+            <summary><span class="kp-title">真菌</span><span class="badge lv1">★ 基础</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>结构：</b>有<b>真正的细胞核</b>（真核生物）。单细胞：酵母菌；多细胞：霉菌（青霉、曲霉、根霉）、大型真菌（蘑菇、木耳、灵芝）。</p>
+              <p><b>营养方式：</b>细胞内<b>无叶绿体</b>，不能光合作用，靠分解现成的有机物生活（异养，多为腐生或寄生）。</p>
+              <p><b>生殖：</b>主要是<b>孢子生殖</b>；酵母菌在环境适宜时还可进行<b>出芽生殖</b>（母体上长出芽体）。</p>
+              <div class="tip">青霉素是由<b>青霉</b>（真菌）产生的抗生素，能杀死细菌，但对病毒无效（病毒结构完全不同）。</div>
+            </div>
+          </details>
+
+          <details class="kp" data-level="1">
+            <summary><span class="kp-title">病毒</span><span class="badge lv1">★ 基础</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>结构：</b><b>无细胞结构</b>，由<b>蛋白质外壳</b>和内部的<b>遗传物质</b>（DNA 或 RNA）组成，非常微小，只能用电子显微镜观察。</p>
+              <p><b>生活方式：</b><b>必须寄生在活细胞内</b>，依靠自己遗传物质上的信息，利用细胞内的物质制造新病毒（自我复制）；一旦离开活细胞，通常变成结晶体。</p>
+              <p><b>分类：</b>植物病毒（如烟草花叶病毒）、动物病毒（如流感病毒、艾滋病病毒、肝炎病毒）、细菌病毒（又叫<b>噬菌体</b>，如大肠杆菌噬菌体）。</p>
+              <div class="warn">病毒<b>没有细胞结构</b>，这是它与细菌、真菌最本质的区别。"生物是否由细胞构成"考点中，病毒是唯一例外。</div>
+            </div>
+          </details>
+
+          <details class="kp" data-level="2">
+            <summary><span class="kp-title">三类微生物核心对比</span><span class="badge lv2">★★ 提升</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <div class="tbl-wrap"><table>
+                <tr><th>类群</th><th>细胞结构</th><th>细胞核</th><th>生殖方式</th><th>营养</th></tr>
+                <tr><td><b>细菌</b></td><td>有细胞壁/膜/质</td><td><b>无成形细胞核</b>（原核）</td><td>分裂生殖</td><td>多数异养</td></tr>
+                <tr><td><b>真菌</b></td><td>有细胞壁/膜/质/核</td><td><b>有真正细胞核</b>（真核）</td><td>孢子生殖（酵母菌可出芽）</td><td>异养</td></tr>
+                <tr><td><b>病毒</b></td><td><b>无细胞结构</b>（蛋白质+遗传物质）</td><td>无</td><td>自我复制（寄生的）</td><td>必须寄生</td></tr>
+              </table></div>
+              <div class="tip">区分关键：细菌看"有无成形细胞核"，真菌看"有无成形细胞核（有）"，病毒看"有无细胞结构（无）"。三者常考区分判断。</div>
+            </div>
+          </details>
+
+        </div>
+      </div>
+
+      <div class="sub" id="s2-4">
+        <div class="sub-head"><h3>2.4 生物多样性及其保护</h3><span class="toggle">点击折叠/展开</span></div>
+        <div class="sub-body">
+
+          <details class="kp" data-level="1">
+            <summary><span class="kp-title">生物的分类等级</span><span class="badge lv1">★ 基础</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>分类等级（从大到小）：</b>界 → 门 → 纲 → 目 → 科 → 属 → 种，<b>"种"是最基本</b>的分类单位。</p>
+              <p><b>规律：</b>分类等级越<b>小</b>（如"种"），生物之间的共同特征越<b>多</b>、亲缘关系越<b>近</b>；等级越<b>大</b>（如"界"），共同特征越<b>少</b>、亲缘关系越<b>远</b>。</p>
+              <p>林奈创立了<b>双名法</b>（属名 + 种加词，用拉丁文斜体书写）。</p>
+            </div>
+          </details>
+
+          <details class="kp" data-level="2">
+            <summary><span class="kp-title">生物多样性的内涵与保护</span><span class="badge lv2">★★ 提升</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>生物多样性的三个内涵：</b></p>
+              <ol>
+                <li><b>生物种类（物种）的多样性</b>——最基本、最直观</li>
+                <li><b>基因（遗传）的多样性</b>——实质（由基因决定物种多样性）</li>
+                <li><b>生态系统的多样性</b>——外在条件</li>
+              </ol>
+              <p><b>保护措施：</b><b>就地保护</b>（建立自然保护区，<b>最为有效</b>）、迁地保护（动物园、植物园、繁育中心）、建立种质库、法律法规（《野生动物保护法》）。</p>
+              <div class="tip">保护生物多样性最为有效的措施是<b>建立自然保护区</b>（就地保护）。根本措施是保护生物的栖息环境、保护生态系统的多样性。</div>
+            </div>
+          </details>
+
+        </div>
+      </div>
+
+      <div class="sub" id="s2-5">
+        <div class="sub-head"><h3>2.5 扩展与生命观念</h3><span class="toggle">点击折叠/展开</span></div>
+        <div class="sub-body">
+
+          <details class="kp" data-level="3">
+            <summary><span class="kp-title">扩展：外来物种入侵与抗生素使用</span><span class="badge lv3">★★★ 冲刺</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>外来物种入侵：</b>外来物种迁入新环境后，因<b>缺少天敌</b>而大量繁殖，挤占本地物种的生存空间和资源，破坏本地生物多样性，生态系统遭到破坏。如水葫芦、福寿螺、加拿大一枝黄花。</p>
+              <p><b>抗生素的合理使用：</b>抗生素（如青霉素）由真菌产生，能杀死<b>细菌</b>，但对<b>病毒无效</b>。不能滥用抗生素（防止细菌产生耐药性），也不能用抗生素治病毒性感冒。</p>
+              <div class="tip">联系考点：抗生素只杀细菌不杀病毒——因为病毒无细胞结构，作用位点不同。</div>
+            </div>
+          </details>
+
+          <details class="kp" data-level="3">
+            <summary><span class="kp-title">核心生命观念：结构与功能相适应、进化由低等到高等</span><span class="badge lv3">★★★ 冲刺</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p>本主题渗透两大生物学核心生命观念：</p>
+              <ul>
+                <li><b>结构与功能相适应：</b>鱼鳃、鸟的双重呼吸、哺乳的胎生哺乳，都是结构与功能、环境相适应的体现。</li>
+                <li><b>生物进化由低等到高等、由简单到复杂、由水生到陆生：</b>植物藻类→种子植物、动物无脊椎→脊椎、生殖摆脱水的依赖，都体现这一趋势。</li>
+              </ul>
+              <div class="tip">这两大观念是理解整个生物学的钥匙，也是中考开放性试题常考的角度。</div>
+            </div>
+          </details>
+
+        </div>
+      </div>
+    </section>
+    <!-- ==================== 主题三：生物与环境 ==================== -->
+    <section class="theme" id="sec3">
+      <div class="theme-head"><span class="num">三</span><h2>生物与环境</h2><span class="sec-prog"></span></div>
+      <p class="theme-desc">生态因素、生态系统的组成、食物链与食物网、能量流动与物质循环。生物圈是最大的生态系统，生物与环境是统一的整体。</p>
+
+      <div class="sub" id="s3-1">
+        <div class="sub-head"><h3>3.1 生态因素</h3><span class="toggle">点击折叠/展开</span></div>
+        <div class="sub-body">
+
+          <details class="kp" data-level="1">
+            <summary><span class="kp-title">生态因素</span><span class="badge lv1">★ 基础</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p>环境中影响生物生活和分布的因素叫<b>生态因素</b>，分为两类：</p>
+              <div class="kv">
+                <div class="cell"><b>非生物因素</b>：光、温度、水、空气、土壤等。如"人间四月芳菲尽，山寺桃花始盛开"体现<b>温度</b>影响；"橘生淮南则为橘，生于淮北则为枳"体现温度/水土影响。</div>
+                <div class="cell"><b>生物因素</b>：影响生物的其他生物，包括同种（种内）和不同种（种间）生物。种间关系有：捕食、竞争、寄生、合作、共生等。</div>
+              </div>
+              <p><b>生物与环境的relation：</b>生物<b>适应</b>环境（如骆驼刺根系发达适应干旱）、生物<b>影响</b>环境（如"千里之堤溃于蚁穴"、植物改良土壤）、环境<b>影响</b>生物。</p>
+              <div class="tip">判断诗句/俗语句中的生态因素是常考题型：先找主导因素（光、温、水等），再对应。</div>
+            </div>
+          </details>
+
+        </div>
+      </div>
+
+      <div class="sub" id="s3-2">
+        <div class="sub-head"><h3>3.2 生态系统的组成</h3><span class="toggle">点击折叠/展开</span></div>
+        <div class="sub-body">
+
+          <details class="kp" data-level="1">
+            <summary><span class="kp-title">生态系统的组成成分</span><span class="badge lv1">★ 基础</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>生态系统</b> = <b>生物部分</b> + <b>非生物部分</b>，在一定地域内生物与环境形成的统一整体。</p>
+              <div class="tbl-wrap"><table>
+                <tr><th>成分</th><th>包括</th><th>作用</th></tr>
+                <tr><td><b>生产者</b></td><td><b>绿色植物</b>（+ 硝化细菌等自养微生物）</td><td>光合作用制造有机物，储存能量</td></tr>
+                <tr><td><b>消费者</b></td><td><b>各种动物</b>（+ 寄生生物如营寄生生活的细菌真菌）</td><td>直接或间接以植物为食，加快物质循环</td></tr>
+                <tr><td><b>分解者</b></td><td><b>腐生细菌、真菌</b>、蚯蚓等</td><td>把动植物遗体分解成无机物，归还环境</td></tr>
+                <tr><td><b>非生物部分</b></td><td>阳光、空气、水、温度、土壤等</td><td>为生物提供物质和能量、生存空间</td></tr>
+              </table></div>
+              <div class="warn">易错：①<b>生产者不都是植物</b>（硝化细菌是生产者）；②<b>消费者不都是动物</b>（营寄生的细菌真菌是消费者）；③<b>分解者不都是细菌真菌</b>（蚯蚓也是分解者）；④病毒是消费者（寄生）。</div>
+            </div>
+          </details>
+
+          <details class="kp" data-level="2">
+            <summary><span class="kp-title">判断某区域是否构成生态系统</span><span class="badge lv2">★★ 提升</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>判断标准：</b>看该区域是否同时包含<b>生物部分</b>（生产者、消费者、分解者，三者可不全有，但要有生物）<b>和非生物部分</b>（阳光、空气、水等）。二者缺一不可。</p>
+              <div class="kv">
+                <div class="cell"><b>是生态系统：</b>一片森林、一个湖泊、一块农田、一个池塘（生物 + 环境）</div>
+                <div class="cell"><b>不是生态系统：</b>一群羊（只有部分消费者）、池塘中的所有鱼（只有部分消费者）、草原上的全部生物（只有生物部分，无非生物）</div>
+              </div>
+              <div class="tip">口诀："既要有生物，又要有环境，缺一不可"。只说"所有生物"或"只有一种生物"都不能构成生态系统。</div>
+            </div>
+          </details>
+
+        </div>
+      </div>
+
+      <div class="sub" id="s3-3">
+        <div class="sub-head"><h3>3.3 食物链、食物网与能量流动</h3><span class="toggle">点击折叠/展开</span></div>
+        <div class="sub-body">
+
+          <details class="kp" data-level="1">
+            <summary><span class="kp-title">食物链与食物网的书写规律</span><span class="badge lv1">★ 基础</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>食物链：</b>生产者与消费者之间由于<b>吃与被吃</b>的关系形成的链条。</p>
+              <p><b>书写规则（四条）：</b></p>
+              <ol>
+                <li>起点必须是<b>生产者</b>（绿色植物）；</li>
+                <li>终点是<b>最高级消费者</b>；</li>
+                <li><b>不包含分解者和非生物部分</b>；</li>
+                <li>箭头指向<b>捕食者</b>（表示物质和能量流动的方向，即"被吃"指向"吃"）。</li>
+              </ol>
+              <div class="formula"><b>例：</b>草 → 蚱蜢 → 青蛙 → 蛇 → 鹰<span class="note">草是生产者（起点），箭头指向捕食者，不含分解者、阳光等非生物成分。</span></div>
+              <p><b>食物网：</b>多条食物链彼此交错连接形成食物网。生态系统中的物质和能量就是沿食物链和食物网流动的。</p>
+            </div>
+          </details>
+
+          <details class="kp" data-level="2">
+            <summary><span class="kp-title">能量流动与物质循环的特点</span><span class="badge lv2">★★ 提升</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>能量流动的特点：</b><b>单向流动、逐级递减</b>。能量沿食物链传递时，每个营养级只能把约 <b>10%～20%</b> 的能量传递给下一个营养级（其余通过呼吸作用散失等损失）。</p>
+              <p><b>物质循环：</b>组成生物体的 C、H、O、N 等元素，在生物群落与无机环境之间<b>反复循环</b>（如碳循环：植物光合作用吸收 CO₂ → 生物群落 → 呼吸作用、分解作用、燃烧释放 CO₂）。</p>
+              <div class="kv">
+                <div class="cell"><b>推论1</b>：食物链越<b>短</b>，能量损耗越少，最高级消费者获得能量越<b>多</b></div>
+                <div class="cell"><b>推论2</b>：营养级越<b>高</b>，获得的能量越<b>少</b>，能维持的生物数量越<b>少</b>（所以鹰的数量少）</div>
+              </div>
+              <div class="tip">"为什么食物链一般不超过5个营养级？"——因为能量逐级递减，流向最高营养级的能量太少，不足以维持更多营养级。</div>
+            </div>
+          </details>
+
+          <details class="kp" data-level="2">
+            <summary><span class="kp-title">生物富集现象</span><span class="badge lv2">★★ 提升</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>生物富集：</b>一些有毒物质（如重金属汞、镉，DDT 等难以分解的农药）化学性质稳定、不易分解、不被生物排出体外，会沿食物链<b>逐级积累</b>，营养级越<b>高</b>的生物体内有毒物质浓度越<b>高</b>。</p>
+              <p><b>与能量流动相反：</b>能量是逐级递减，有毒物质是<b>逐级积累（递增）</b>。</p>
+              <div class="warn">易混：能量沿食物链<b>递减</b>，而难以分解的有毒物质沿食物链<b>递增</b>（生物富集）。所以处于食物链最高营养级的生物（如鹰）体内有毒物质最多。</div>
+            </div>
+          </details>
+
+        </div>
+      </div>
+
+      <div class="sub" id="s3-4">
+        <div class="sub-head"><h3>3.4 生物圈与扩展</h3><span class="toggle">点击折叠/展开</span></div>
+        <div class="sub-body">
+
+          <details class="kp" data-level="1">
+            <summary><span class="kp-title">生物圈是最大的生态系统</span><span class="badge lv1">★ 基础</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>生物圈</b>是地球上所有的生物与其环境的总和，是<b>最大的生态系统</b>，包括大气圈的底部、水圈的大部和岩石圈的表面。</p>
+              <p><b>所有的生态系统不是孤立的</b>，而是统一的整体，通过大气环流、水循环、生物迁徙等相互联系（如 DDT 随全球水循环和食物链扩散到南北极企鹅体内）。</p>
+              <p><b>生态系统的类型：</b>森林生态系统（"绿色水库"）、海洋生态系统（产氧最多，藻类）、农田生态系统（人工，人的作用关键）、城市生态系统、草原生态系统、淡水生态系统、湿地生态系统（"地球之肾"）。</p>
+            </div>
+          </details>
+
+          <details class="kp" data-level="3">
+            <summary><span class="kp-title">扩展：碳中和与生态瓶</span><span class="badge lv3">★★★ 冲刺</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>温室效应与碳中和：</b>化石燃料大量燃烧使大气中 CO₂ 急剧增加，打破碳循环平衡，导致温室效应（全球变暖）。"碳中和"指通过植树造林、节能减排等使 CO₂ 排放与吸收相互抵消，实现"零排放"。</p>
+              <p><b>生态瓶设计：</b>用透明密封瓶，放入<b>生产者（水草）+ 消费者（小鱼、螺）+ 分解者（河泥中的微生物）+ 水、空气、光</b>，探究各成分比例对生态系统稳定性的影响。生态瓶需放在<b>散射光</b>下（不能直射暴晒）。</p>
+              <div class="tip">联系考点：生态瓶中植物通过光合作用提供氧气和有机物，是生态系统稳定的基础；但动物不能过多，否则氧气和食物耗尽。</div>
+            </div>
+          </details>
+
+          <details class="kp" data-level="3">
+            <summary><span class="kp-title">初高衔接：信息传递与稳定性</span><span class="badge lv3">★★★ 冲刺</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p>高中将进一步引入生态系统的<b>信息传递</b>（物理信息、化学信息、行为信息）和<b>稳定性</b>概念：</p>
+              <ul>
+                <li><b>抵抗力稳定性</b>：生态系统抵抗干扰、维持原状的能力（成分越复杂、营养结构越复杂，抵抗力稳定性越<b>高</b>）</li>
+                <li><b>恢复力稳定性</b>：生态系统受到破坏后恢复原状的能力（通常与抵抗力稳定性<b>相反</b>，如草原恢复力强但抵抗力弱）</li>
+              </ul>
+              <p>初中阶段只需理解"生态系统具有一定的自动调节能力，但这种调节能力是<b>有一定限度</b>的"——外界干扰超过限度，生态平衡就被破坏。</p>
+              <div class="tip">核心结论：生态系统具有<b>一定的自动调节能力</b>，生物种类越多、营养结构越复杂，自动调节能力越<b>强</b>；但调节能力是<b>有限度</b>的。</div>
+            </div>
+          </details>
+
+        </div>
+      </div>
+    </section>
+    <!-- ==================== 主题四：植物的生活 ==================== -->
+    <section class="theme" id="sec4">
+      <div class="theme-head"><span class="num">四</span><h2>植物的生活</h2><span class="sec-prog"></span></div>
+      <p class="theme-desc">中考植物学核心：种子的萌发、开花结果、植物的三大生理作用（蒸腾作用、光合作用、呼吸作用）。三大生理作用的综合对比是高频难点。</p>
+
+      <div class="sub" id="s4-1">
+        <div class="sub-head"><h3>4.1 种子萌发与植株生长</h3><span class="toggle">点击折叠/展开</span></div>
+        <div class="sub-body">
+
+          <details class="kp" data-level="1">
+            <summary><span class="kp-title">种子的结构：单子叶与双子叶对比</span><span class="badge lv1">★ 基础</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <div class="tbl-wrap"><table>
+                <tr><th>对比项</th><th>单子叶植物种子（玉米）</th><th>双子叶植物种子（菜豆）</th></tr>
+                <tr><td>子叶数目</td><td>1 片</td><td>2 片</td></tr>
+                <tr><td>营养物质储存部位</td><td><b>胚乳</b></td><td><b>子叶</b></td></tr>
+                <tr><td>滴加碘液</td><td>胚乳<b>变蓝</b>（含淀粉）</td><td>子叶不变蓝（主要含蛋白质/脂肪）</td></tr>
+                <tr><td>胚的组成</td><td colspan="2">胚芽、胚轴、胚根、子叶（两者相同，胚是新植物的幼体）</td></tr>
+              </table></div>
+              <p><b>胚的发育：</b>胚芽 → 茎和叶；胚轴 → 连接根和茎的部分；胚根 → 根；子叶/胚乳 → 提供营养。</p>
+              <div class="tip">玉米种子其实是果实（果皮和种皮愈合在一起），所以玉米粒是果实；银杏的"白果"是种子不是果实（主题二已讲）。</div>
+            </div>
+          </details>
+
+          <details class="kp" data-level="2">
+            <summary><span class="kp-title">种子萌发的条件</span><span class="badge lv2">★★ 提升</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>环境条件（外界条件）：</b><b>适宜的温度</b>、<b>一定的水分</b>、<b>充足的空气</b>。（注意：不一定需要光照和土壤）</p>
+              <p><b>自身条件：</b>胚是<b>完整的、有活力的</b>，且已<b>度过休眠期</b>。（煮熟种子不能萌发——胚已死亡；胚被虫咬坏不能萌发——胚不完整）</p>
+              <div class="warn">播种前往往深耕松土——保证土壤有<b>充足空气</b>供种子呼吸；播种后不宜过涝——水多把种子淹没会<b>缺氧</b>，无法呼吸。</div>
+            </div>
+          </details>
+
+          <details class="kp" data-level="2">
+            <summary><span class="kp-title">植株的生长</span><span class="badge lv2">★★ 提升</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>根的生长：</b>靠<b>分生区</b>细胞分裂增加细胞数目 + <b>伸长区</b>细胞伸长增大细胞体积。根尖结构从下到上：根冠（保护）→ 分生区（分裂）→ 伸长区（最快）→ 成熟区（有根毛，吸收水和无机盐的主要部位）。</p>
+              <p><b>茎的伸长：</b>靠<b>芽</b>中的分生组织。枝芽发育成枝条：芽轴 → 茎，幼叶 → 叶，芽原基 → 侧芽。</p>
+              <p><b>生长需要无机盐：</b>需要量最多的是含<b>氮、磷、钾</b>的无机盐。缺氮：植株矮小、叶色黄；缺磷：植株矮小、叶暗绿带紫；缺钾：茎秆软弱易倒伏、叶缘焦枯。</p>
+              <div class="tip">植物栽培要合理施肥；无土栽培就是用配制好的营养液代替土壤提供无机盐（见 4.6 扩展）。</div>
+            </div>
+          </details>
+
+        </div>
+      </div>
+
+      <div class="sub" id="s4-2">
+        <div class="sub-head"><h3>4.2 开花和结果</h3><span class="toggle">点击折叠/展开</span></div>
+        <div class="sub-body">
+
+          <details class="kp" data-level="1">
+            <summary><span class="kp-title">传粉与受精</span><span class="badge lv1">★ 基础</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>花的主要结构：</b><b>雄蕊</b>（花药 + 花丝，产生花粉）和<b>雌蕊</b>（柱头、花柱、子房，子房内有胚珠）。雄蕊和雌蕊与果实种子形成直接相关，是花的核心。</p>
+              <p><b>传粉：</b>花粉从花药落到雌蕊柱头上的过程。方式：自花传粉、异花传粉（靠风、昆虫等）。异花传粉不足时可<b>人工辅助授粉</b>（如玉米果穗缺粒现象的补救）。</p>
+              <p><b>受精：</b>精子（花粉管中）与胚珠中的<b>卵细胞</b>结合形成<b>受精卵</b>的过程。</p>
+              <div class="tip">受精必须发生在传粉之后。虫媒花颜色鲜艳、有花蜜吸引昆虫；风媒花花粉多而轻、柱头常有分叉。</div>
+            </div>
+          </details>
+
+          <details class="kp" data-level="2">
+            <summary><span class="kp-title">果实和种子的形成（对应关系）</span><span class="badge lv2">★★ 提升</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p>受精完成后，花的大部分结构（花瓣、雄蕊、柱头、花柱）凋落，<b>子房</b>继续发育。</p>
+              <div class="tbl-wrap"><table>
+                <tr><th>结构</th><th>发育成</th></tr>
+                <tr><td><b>子房</b></td><td>果实</td></tr>
+                <tr><td><b>子房壁</b></td><td>果皮</td></tr>
+                <tr><td><b>胚珠</b></td><td>种子</td></tr>
+                <tr><td><b>受精卵</b></td><td>胚</td></tr>
+                <tr><td>受精极核</td><td>胚乳</td></tr>
+              </table></div>
+              <p><b>经典谜语：</b>"麻屋子，红帐子，里面住着白胖子"——麻屋子 = <b>果皮</b>（子房壁发育），红帐子 = <b>种皮</b>（珠被发育），白胖子 = <b>胚</b>（受精卵发育）。</p>
+              <div class="warn">一个果实里<b>多粒种子</b>是因为子房内有<b>多个胚珠</b>；一粒种子只有<b>一个胚</b>（一个受精卵发育）。如一个豆荚里多粒豆，是因为子房中多个胚珠。</div>
+            </div>
+          </details>
+
+        </div>
+      </div>
+
+      <div class="sub" id="s4-3">
+        <div class="sub-head"><h3>4.3 蒸腾作用</h3><span class="toggle">点击折叠/展开</span></div>
+        <div class="sub-body">
+
+          <details class="kp" data-level="1">
+            <summary><span class="kp-title">蒸腾作用与气孔</span><span class="badge lv1">★ 基础</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>蒸腾作用：</b>水分以<b>水蒸气</b>的形式通过<b>气孔</b>从植物体（主要是叶片）散失到大气中的过程。</p>
+              <p><b>气孔：</b>叶片表皮上由成对的<b>保卫细胞</b>控制开闭的"门户"，是气体交换（CO₂、O₂）和水分散失的通道。一般<b>下表皮气孔多于上表皮</b>。</p>
+              <div class="tip">保卫细胞吸水膨胀时气孔张开，失水收缩时气孔闭合。多数植物白天气孔张开（进行光合作用需要 CO₂）。</div>
+            </div>
+          </details>
+
+          <details class="kp" data-level="2">
+            <summary><span class="kp-title">蒸腾作用的意义</span><span class="badge lv2">★★ 提升</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>蒸腾作用的三大意义：</b></p>
+              <ol>
+                <li>拉动<b>水分和无机盐</b>在植物体内向上运输（"抽水机"作用）；</li>
+                <li>降低叶片表面温度，避免灼伤（水分蒸发吸热）；</li>
+                <li>提高大气湿度，增加降水，参与生物圈水循环。</li>
+              </ol>
+              <div class="warn">注意区分：<b>水分和无机盐向上运输靠蒸腾作用</b>（通过导管，自下而上）；<b>有机物向下运输靠筛管</b>（自上而下）。方向和结构都不同，是高频易错点。</div>
+            </div>
+          </details>
+
+        </div>
+      </div>
+
+      <div class="sub" id="s4-4">
+        <div class="sub-head"><h3>4.4 光合作用与呼吸作用</h3><span class="toggle">点击折叠/展开</span></div>
+        <div class="sub-body">
+
+          <details class="kp" data-level="1">
+            <summary><span class="kp-title">光合作用</span><span class="badge lv1">★ 基础</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>光合作用</b>是绿色植物通过<b>叶绿体</b>，利用<b>光能</b>，把<b>二氧化碳和水</b>转化成<b>储存能量的有机物</b>，并释放<b>氧气</b>的过程。</p>
+              <div class="formula"><b>二氧化碳 + 水 --(光能、叶绿体)--> 有机物（储存能量） + 氧气</b><span class="note">原料：CO₂ 和水；条件：光；场所：叶绿体；产物：有机物和 O₂；能量转化：光能 → 化学能。</span></div>
+              <p><b>实质：</b>合成有机物、储存能量。</p>
+            </div>
+          </details>
+
+          <details class="kp" data-level="2">
+            <summary><span class="kp-title">探究实验：绿叶在光下制造有机物</span><span class="badge lv2">★★ 提升</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>实验步骤：</b>①<b>暗处理</b>（将植物放在黑暗处一昼夜——让叶片中的淀粉运走耗尽）；②<b>选叶遮光对照</b>（用黑纸片把叶片上下两面遮盖一部分，移到光下）；③几小时后取下叶片，<b>酒精脱色</b>（隔水加热，溶解叶绿素，叶片变黄白）；④清水漂洗后<b>滴加碘液</b>；⑤观察：见光部分<b>变蓝</b>，遮光部分<b>不变蓝</b>。</p>
+              <p><b>结论：</b>①淀粉是光合作用的产物；②<b>光是光合作用的必要条件</b>。</p>
+              <div class="warn">①"暗处理"目的是耗尽原有淀粉，排除干扰；②酒精脱色要<b>隔水加热</b>（酒精易燃，不能直接加热）；③对照实验的变量是<b>光</b>。</div>
+            </div>
+          </details>
+
+          <details class="kp" data-level="1">
+            <summary><span class="kp-title">呼吸作用</span><span class="badge lv1">★ 基础</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>呼吸作用</b>是细胞利用<b>氧气</b>，将<b>有机物</b>分解成<b>二氧化碳和水</b>，并释放<b>能量</b>供生命活动需要的过程。</p>
+              <div class="formula"><b>有机物（储存能量） + 氧气 --(线粒体)--> 二氧化碳 + 水 + 能量</b><span class="note">场所：线粒体；条件：有光无光都能进行（时刻进行）；实质：分解有机物、释放能量。</span></div>
+              <p><b>应用：</b>农田中耕松土（保证根呼吸）、储存种子要干燥低温（抑制呼吸减少有机物消耗）、储存果蔬要低温低氧（抑制呼吸）、夜间适当降温（抑制呼吸减少消耗）。</p>
+            </div>
+          </details>
+
+        </div>
+      </div>
+
+      <div class="sub" id="s4-5">
+        <div class="sub-head"><h3>4.5 三大生理作用综合对比（高频难点）</h3><span class="toggle">点击折叠/展开</span></div>
+        <div class="sub-body">
+
+          <details class="kp" data-level="3">
+            <summary><span class="kp-title">光合作用与呼吸作用对比</span><span class="badge lv3">★★★ 冲刺</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <div class="tbl-wrap"><table>
+                <tr><th>对比项</th><th>光合作用</th><th>呼吸作用</th></tr>
+                <tr><td>场所</td><td><b>叶绿体</b></td><td><b>线粒体</b></td></tr>
+                <tr><td>条件</td><td><b>光</b>（有光无光不能进行）</td><td>有光无光均可（<b>时刻进行</b>）</td></tr>
+                <tr><td>原料</td><td>二氧化碳、水</td><td>有机物、氧气</td></tr>
+                <tr><td>产物</td><td>有机物、氧气</td><td>二氧化碳、水</td></tr>
+                <tr><td>物质变化</td><td>合成有机物</td><td>分解有机物</td></tr>
+                <tr><td>能量变化</td><td><b>储存能量</b>（光能→化学能）</td><td><b>释放能量</b>（化学能→生命活动）</td></tr>
+                <tr><td>范围</td><td>只在含叶绿体的细胞进行</td><td>所有活细胞时刻进行</td></tr>
+              </table></div>
+              <p><b>联系：</b>两者相互依存——光合作用为呼吸作用提供有机物和氧气；呼吸作用为光合作用提供能量和 CO₂。白天植物同时进行光合作用和呼吸作用（光合通常强于呼吸）；夜晚只进行呼吸作用。</p>
+              <div class="warn">易错：①"白天只进行光合作用"是错的——白天光合和呼吸<b>同时进行</b>；②呼吸作用<b>时刻不停</b>，光合作用<b>只在有光时</b>进行。</div>
+            </div>
+          </details>
+
+          <details class="kp" data-level="3">
+            <summary><span class="kp-title">气体交换曲线分析（高频难点）</span><span class="badge lv3">★★★ 冲刺</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>曲线解读（以二氧化碳吸收/释放量随光照强度变化为例）：</b></p>
+              <ul>
+                <li><b>光照为 0 时：</b>只进行呼吸作用，释放 CO₂（曲线在横轴下方）。</li>
+                <li><b>光照增强：</b>光合作用增强，CO₂ 吸收量增加；当<b>光合速率 = 呼吸速率</b>时，CO₂ 吸收/释放为 0（这点叫<b>光补偿点</b>，曲线与横轴交点）。</li>
+                <li><b>光照继续增强：</b>光合 &gt; 呼吸，表现为从外界吸收 CO₂、释放 O₂（曲线在横轴上方）。</li>
+              </ul>
+              <p><b>关键点判断：</b></p>
+              <div class="kv">
+                <div class="cell"><b>光补偿点</b>：光合速率 = 呼吸速率，净气体交换为 0</div>
+                <div class="cell"><b>有机物积累最多点</b>：一天中光合速率下降到等于呼吸速率的时刻（傍晚），此前光合一直大于呼吸，有机物持续积累，此点后开始消耗</div>
+              </div>
+              <div class="tip">解曲线题关键：看清纵坐标含义（是"CO₂ 吸收量"还是"释放量"）、横坐标（光照强度/时间），找到与横轴交点（补偿点）和转折点。"一昼夜后有机物是否积累"看曲线与横轴围成的正负面积。</div>
+            </div>
+          </details>
+
+        </div>
+      </div>
+
+      <div class="sub" id="s4-6">
+        <div class="sub-head"><h3>4.6 扩展与初高衔接</h3><span class="toggle">点击折叠/展开</span></div>
+        <div class="sub-body">
+
+          <details class="kp" data-level="3">
+            <summary><span class="kp-title">扩展：大棚增产措施与无土栽培</span><span class="badge lv3">★★★ 冲刺</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>大棚蔬菜增产措施（都是围绕光合作用和呼吸作用原理）：</b></p>
+              <ol>
+                <li><b>合理密植</b>：充分利用光照，提高光合作用效率；</li>
+                <li><b>延长光照时间、增加光照强度</b>：增强光合作用；</li>
+                <li><b>增施"气肥"（二氧化碳）</b>：CO₂ 是光合作用原料，提高浓度增强光合；</li>
+                <li><b>增大昼夜温差</b>：白天温度高光合强（制造有机物多），夜间温度低呼吸弱（消耗有机物少）→ 有机物积累多，增产；</li>
+                <li><b>适当灌溉、松土</b>：保证水和空气（呼吸作用原料）。</li>
+              </ol>
+              <p><b>无土栽培：</b>不用土壤，用<b>配制好的营养液</b>直接提供植物所需的各种无机盐。原理：植物生长需要的是无机盐，土壤只是支撑和提供无机盐的介质。</p>
+              <div class="tip">"增大昼夜温差增产"是最经典的综合题：白天增强光合作用、减弱呼吸作用（制造多），夜间减弱呼吸作用（消耗少）。</div>
+            </div>
+          </details>
+
+          <details class="kp" data-level="3">
+            <summary><span class="kp-title">初高衔接：光反应暗反应与有氧无氧呼吸</span><span class="badge lv3">★★★ 冲刺</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p>高中将进一步学习：</p>
+              <ul>
+                <li><b>光合作用的阶段划分</b>：光反应（类囊体薄膜，水的光解产生 [H] 和 O₂，合成 ATP）和暗反应（叶绿体基质，CO₂ 的固定和 C₃ 的还原）；</li>
+                <li><b>呼吸作用的类型</b>：有氧呼吸（主要方式，彻底分解成 CO₂ 和 H₂O，释放大量能量）与无氧呼吸（不彻底分解，如植物无氧呼吸产生酒精和 CO₂、人和动物无氧呼吸产生乳酸）。</li>
+              </ul>
+              <p>初中阶段只需掌握总反应式和"场所、条件、物质与能量变化"，高中再深入阶段细节。</p>
+              <div class="tip">联系：储存粮食用低氧（抑制有氧呼吸、避免无氧呼吸产生酒精毒害）；水稻根淹水无氧呼吸产生酒精导致烂根。</div>
+            </div>
+          </details>
+
+        </div>
+      </div>
+    </section>
+    <!-- ==================== 主题五：人体生理与健康 ==================== -->
+    <section class="theme" id="sec5">
+      <div class="theme-head"><span class="num">五</span><h2>人体生理与健康</h2><span class="sec-prog"></span></div>
+      <p class="theme-desc">中考生理学核心：人体的营养（消化吸收）、呼吸、血液循环、泌尿、神经与激素调节、传染病与免疫、用药与急救。各系统协同维持人体稳态。</p>
+
+      <div class="sub" id="s5-1">
+        <div class="sub-head"><h3>5.1 人体的营养（消化吸收）</h3><span class="toggle">点击折叠/展开</span></div>
+        <div class="sub-body">
+
+          <details class="kp" data-level="1">
+            <summary><span class="kp-title">六大营养物质与缺乏症</span><span class="badge lv1">★ 基础</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <div class="tbl-wrap"><table>
+                <tr><th>营养物质</th><th>作用</th><th>缺乏症</th><th>来源</th></tr>
+                <tr><td><b>糖类</b></td><td>主要供能物质</td><td>低糖：头晕、乏力、消瘦</td><td>米、面、薯类</td></tr>
+                <tr><td><b>蛋白质</b></td><td>构成细胞基本物质，生长发育、修复更新</td><td>生长发育停滞、免疫力下降</td><td>瘦肉、蛋、奶、豆类</td></tr>
+                <tr><td><b>脂肪</b></td><td>备用能源物质，保温缓冲</td><td>消瘦、怕冷</td><td>油、坚果</td></tr>
+                <tr><td><b>维生素</b></td><td>调节生命活动（需要量小但重要）</td><td>缺 Vit A：夜盲症；缺 Vit B₁：脚气病；缺 Vit C：坏血病；缺 Vit D：佝偻病/骨质疏松</td><td>果蔬、猪肝</td></tr>
+                <tr><td><b>无机盐</b></td><td>构成组织、调节生理</td><td>缺 Ca：佝偻病/骨质疏松；缺 Fe：贫血；缺 I：地方性甲状腺肿</td><td>奶类、海带</td></tr>
+                <tr><td><b>水</b></td><td>细胞主要成分，运输物质</td><td>脱水</td><td>饮水、食物</td></tr>
+              </table></div>
+              <p><b>膳食纤维</b>被称为"第七营养素"，虽不能被消化，但能促进胃肠蠕动、降低血糖和胆固醇。</p>
+            </div>
+          </details>
+
+          <details class="kp" data-level="2">
+            <summary><span class="kp-title">三大营养物质的消化过程</span><span class="badge lv2">★★ 提升</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <div class="tbl-wrap"><table>
+                <tr><th>营养物质</th><th>起始消化部位</th><th>参与的消化液</th><th>最终产物</th></tr>
+                <tr><td><b>淀粉</b></td><td>口腔（唾液淀粉酶）</td><td>唾液、肠液、胰液</td><td><b>葡萄糖</b></td></tr>
+                <tr><td><b>蛋白质</b></td><td>胃（胃液）</td><td>胃液、肠液、胰液</td><td><b>氨基酸</b></td></tr>
+                <tr><td><b>脂肪</b></td><td>小肠（胆汁乳化）</td><td><b>胆汁</b>、肠液、胰液</td><td><b>甘油 + 脂肪酸</b></td></tr>
+              </table></div>
+              <p><b>消化液：</b>唾液（含唾液淀粉酶）、胃液（含胃蛋白酶）、胆汁（<b>不含消化酶</b>）、胰液（含多种酶）、肠液（含多种酶）。</p>
+              <div class="warn"><b>胆汁不含消化酶！</b>它由肝脏分泌，只能把脂肪<b>乳化成脂肪微粒</b>（物理变化，增大与酶的接触面积），不能化学性消化脂肪。这是最高频易错点。</div>
+            </div>
+          </details>
+
+          <details class="kp" data-level="2">
+            <summary><span class="kp-title">小肠适于消化和吸收的特点</span><span class="badge lv2">★★ 提升</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>小肠是消化和吸收的主要场所</b>，其结构特点（"长、皱、薄、多"）：</p>
+              <ol>
+                <li><b>长：</b>小肠很长（5～6 米），食物停留时间长；</li>
+                <li><b>皱：</b>内表面有环形皱襞和小肠绒毛，大大增加了消化和吸收的面积；</li>
+                <li><b>薄：</b>绒毛壁和毛细血管壁都很薄，只由<b>一层上皮细胞</b>构成，利于物质通过；</li>
+                <li><b>多：</b>含有多种消化液（肠液、胰液、胆汁）。</li>
+              </ol>
+              <div class="tip">吸收的主要器官是小肠；葡萄糖、氨基酸、水、无机盐、维生素直接吸收进血液，甘油和脂肪酸进毛细淋巴管。</div>
+            </div>
+          </details>
+
+        </div>
+      </div>
+
+      <div class="sub" id="s5-2">
+        <div class="sub-head"><h3>5.2 人体的呼吸</h3><span class="toggle">点击折叠/展开</span></div>
+        <div class="sub-body">
+
+          <details class="kp" data-level="1">
+            <summary><span class="kp-title">呼吸运动（肺与外界气体交换）</span><span class="badge lv1">★ 基础</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>呼吸系统组成：</b>呼吸道（鼻、咽、喉、气管、支气管——气体通道，温暖/湿润/清洁空气）+ 肺（气体交换的主要场所，由大量肺泡构成）。</p>
+              <div class="tbl-wrap"><table>
+                <tr><th>状态</th><th>肋间肌/膈肌</th><th>胸廓</th><th>肺</th><th>肺内气压 vs 外界</th><th>气流</th></tr>
+                <tr><td><b>吸气</b></td><td><b>收缩</b></td><td>扩大</td><td>扩张</td><td>肺内气压 <b>小于</b> 外界</td><td>气体入肺</td></tr>
+                <tr><td><b>呼气</b></td><td><b>舒张</b></td><td>缩小</td><td>回缩</td><td>肺内气压 <b>大于</b> 外界</td><td>气体出肺</td></tr>
+              </table></div>
+              <p><b>关键逻辑链：</b>肌肉收缩/舒张 → 胸廓扩大/缩小 → 肺扩张/回缩 → 肺内气压降低/升高 → 吸气/呼气。</p>
+              <div class="warn">易错：吸气时肋间肌和膈肌<b>收缩</b>（不是舒张）；膈肌收缩时膈顶<b>下降</b>（不是上升）。可记"收缩→扩大→吸气"。</div>
+            </div>
+          </details>
+
+          <details class="kp" data-level="2">
+            <summary><span class="kp-title">肺泡内的气体交换与组织里的气体交换</span><span class="badge lv2">★★ 提升</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>原理：气体扩散作用</b>——气体总是从<b>浓度高</b>的地方向<b>浓度低</b>的地方扩散。</p>
+              <div class="kv">
+                <div class="cell"><b>肺泡内气体交换：</b>肺泡中 O₂ 浓度高 → 扩散入血；血液中 CO₂ 浓度高 → 扩散入肺泡。结果：<b>静脉血变动脉血</b></div>
+                <div class="cell"><b>组织里气体交换：</b>血液中 O₂ 浓度高 → 扩散入组织细胞；组织细胞 CO₂ 浓度高 → 扩散入血。结果：<b>动脉血变静脉血</b></div>
+              </div>
+              <p><b>肺泡适于气体交换的特点：</b>数目多（表面积大）、壁薄（一层上皮细胞）、外面包绕丰富的毛细血管。</p>
+              <div class="tip">动脉血：含氧丰富、颜色鲜红；静脉血：含氧较少、颜色暗红。注意区分"动脉血/静脉血"（按含氧量）与"动脉/静脉"（按血流方向）。</div>
+            </div>
+          </details>
+
+        </div>
+      </div>
+
+      <div class="sub" id="s5-3">
+        <div class="sub-head"><h3>5.3 人体内物质的运输（血液循环）——重中之重</h3><span class="toggle">点击折叠/展开</span></div>
+        <div class="sub-body">
+
+          <details class="kp" data-level="1">
+            <summary><span class="kp-title">血液的组成与功能</span><span class="badge lv1">★ 基础</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <div class="tbl-wrap"><table>
+                <tr><th>成分</th><th>功能</th><th>异常</th></tr>
+                <tr><td><b>血浆</b></td><td>运载血细胞，运输养料和废物（90% 是水）</td><td>—</td></tr>
+                <tr><td><b>红细胞</b></td><td>运输氧气（含血红蛋白，在氧浓度高处易与氧结合）</td><td>过少：贫血；过多：红细胞增多症</td></tr>
+                <tr><td><b>白细胞</b></td><td>吞噬病菌，防御保护（有细胞核，能变形穿过毛细血管壁）</td><td>增多：体内有炎症</td></tr>
+                <tr><td><b>血小板</b></td><td>止血和加速凝血（无细胞核，最小）</td><td>过少：止血困难；过多：血栓</td></tr>
+              </table></div>
+              <div class="tip">记忆：红细胞运氧、白细胞防御、血小板止血。血常规中"白细胞增多→炎症""红细胞/血红蛋白少→贫血"是常考点。</div>
+            </div>
+          </details>
+
+          <details class="kp" data-level="2">
+            <summary><span class="kp-title">血管与心脏结构</span><span class="badge lv2">★★ 提升</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <div class="tbl-wrap"><table>
+                <tr><th>血管</th><th>血流方向</th><th>管壁/弹性/血流速度</th><th>功能</th></tr>
+                <tr><td><b>动脉</b></td><td>心 → 全身（离心）</td><td>壁厚、弹性大、血流快</td><td>将血液送往全身</td></tr>
+                <tr><td><b>静脉</b></td><td>全身 → 心（回心）</td><td>壁薄、弹性小、血流慢（四肢静脉有<b>静脉瓣</b>防倒流）</td><td>将血液送回心脏</td></tr>
+                <tr><td><b>毛细血管</b></td><td>动脉 → 静脉</td><td>壁极薄（一层细胞）、管腔最细（红细胞单行通过）、血流最慢</td><td>物质交换场所</td></tr>
+              </table></div>
+              <p><b>心脏结构：</b>四个腔——左心房、左心室、右心房、右心室。<b>心房连静脉，心室连动脉</b>；<b>左心室壁最厚</b>（把血泵向全身，收缩力最强）。同侧心房心室相通，左右不相通；心室与心房之间有<b>房室瓣</b>、心室与动脉之间有<b>动脉瓣</b>，防止血液倒流（保证血液单向流动：心房→心室→动脉）。</p>
+              <div class="warn">左右不分：图的左边是<b>右</b>边（解剖学姿势，图的左右与实际左右相反）。左心室壁最厚是高频考点。</div>
+            </div>
+          </details>
+
+          <details class="kp" data-level="3">
+            <summary><span class="kp-title">体循环与肺循环（重中之重）</span><span class="badge lv3">★★★ 冲刺</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <div class="tbl-wrap"><table>
+                <tr><th>循环</th><th>路径</th><th>血液变化</th><th>意义</th></tr>
+                <tr><td><b>体循环</b>（大循环）</td><td><b>左心室</b> → 主动脉 → 全身各级动脉 → 全身毛细血管网 → 全身各级静脉 → 上、下腔静脉 → <b>右心房</b></td><td>动脉血 → <b>静脉血</b>（把 O₂ 和养料给细胞，带走 CO₂ 等废物）</td><td>为全身组织细胞运送养料和氧、运走废物</td></tr>
+                <tr><td><b>肺循环</b>（小循环）</td><td><b>右心室</b> → 肺动脉 → 肺部毛细血管网 → 肺静脉 → <b>左心房</b></td><td>静脉血 → <b>动脉血</b>（在肺部获得 O₂、排出 CO₂）</td><td>使血液在肺部进行气体交换</td></tr>
+              </table></div>
+              <p><b>记忆要点：</b></p>
+              <ul>
+                <li>体循环起点<b>左心室</b>、终点<b>右心房</b>；肺循环起点<b>右心室</b>、终点<b>左心房</b>。</li>
+                <li>心室连动脉、心房连静脉：左心室→主动脉，右心室→肺动脉，左心房→肺静脉，右心房→上下腔静脉。</li>
+                <li>体循环动脉血变静脉血，肺循环静脉血变动脉血。</li>
+                <li><b>肺动脉流静脉血，肺静脉流动脉血</b>（名字和血管里流的血"相反"，是特例，必考）。</li>
+              </ul>
+              <div class="warn">最易错：①肺动脉里流的是<b>静脉血</b>（不是动脉血），肺静脉里流的是<b>动脉血</b>；②判断动脉血/静脉血看<b>含氧量</b>，不看血管名称。</div>
+            </div>
+          </details>
+
+          <details class="kp" data-level="3">
+            <summary><span class="kp-title">药物/气体追踪路径题</span><span class="badge lv3">★★★ 冲刺</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>口服药物到达患处经过心脏腔室的顺序：</b></p>
+              <p>药物 → 小肠（吸收进毛细血管）→ 下腔静脉 → <b>右心房 → 右心室</b>（肺循环）→ 肺动脉 → 肺部毛细血管 → 肺静脉 → <b>左心房 → 左心室</b>（体循环）→ 主动脉 → 患处。经过心脏共 <b>2 次</b>、4 个腔室（先右后左）。</p>
+              <p><b>静脉注射药物到达患处：</b>上/下腔静脉 → 右心房 → 右心室 → 肺 → 左心房 → 左心室 → 主动脉 → 患处。同样经过心脏 2 次。</p>
+              <p><b>气体（O₂）路径：</b>肺泡 → 肺部毛细血管 → 肺静脉 → 左心房 → 左心室 → 主动脉 → 全身 → 组织细胞。CO₂ 路径相反。</p>
+              <div class="tip">解题模板：先判断药物/气体进入的血管 → 回到心脏的哪个腔 → 经过肺循环还是体循环 → 到达目标经过几次心脏。关键：<b>凡是先经过右心、再经过左心的，都经过心脏 2 次</b>。</div>
+            </div>
+          </details>
+
+        </div>
+      </div>
+
+      <div class="sub" id="s5-4">
+        <div class="sub-head"><h3>5.4 人体废物的排出（泌尿）</h3><span class="toggle">点击折叠/展开</span></div>
+        <div class="sub-body">
+
+          <details class="kp" data-level="2">
+            <summary><span class="kp-title">尿液的形成：过滤与重吸收</span><span class="badge lv2">★★ 提升</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>肾脏结构：</b>每个肾脏约含 100 万个<b>肾单位</b>（肾单位 = 肾小球 + 肾小囊 + 肾小管），是肾脏结构和功能的基本单位。</p>
+              <p><b>尿液形成两步：</b></p>
+              <ol>
+                <li><b>肾小球和肾小囊内壁的过滤作用：</b>血液流经肾小球时，除<b>血细胞和大分子蛋白质</b>外，水、无机盐、葡萄糖、尿素等被过滤到肾小囊腔，形成<b>原尿</b>（约 150 升/天）。</li>
+                <li><b>肾小管的重吸收作用：</b>原尿流经肾小管时，<b>全部葡萄糖、大部分水、部分无机盐</b>被重吸收回血液，剩余液体形成<b>尿液</b>（约 1.5 升/天）。</li>
+              </ol>
+              <div class="tbl-wrap"><table>
+                <tr><th>液体</th><th>葡萄糖</th><th>蛋白质</th><th>尿素</th></tr>
+                <tr><td>血浆</td><td>有</td><td>有（大量）</td><td>有</td></tr>
+                <tr><td>原尿</td><td>有</td><td><b>无</b>（大分子被滤不走）</td><td>有</td></tr>
+                <tr><td>尿液</td><td><b>无</b>（被全部重吸收）</td><td>无</td><td>有（被浓缩）</td></tr>
+              </table></div>
+              <div class="warn">原尿与血浆的区别：原尿<b>无大分子蛋白质</b>；尿液与原尿的区别：尿液<b>无葡萄糖</b>。成分判断是高频考点。</div>
+            </div>
+          </details>
+
+          <details class="kp" data-level="3">
+            <summary><span class="kp-title">尿液异常诊断</span><span class="badge lv3">★★★ 冲刺</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <div class="tbl-wrap"><table>
+                <tr><th>异常尿液</th><th>可能病变部位</th><th>原因</th></tr>
+                <tr><td><b>血尿/蛋白尿</b></td><td><b>肾小球</b></td><td>肾小球过滤作用受损，血细胞/大分子蛋白质漏进原尿</td></tr>
+                <tr><td><b>糖尿</b></td><td><b>肾小管</b> 或 <b>胰岛素分泌不足</b></td><td>肾小管不能重吸收全部葡萄糖；或胰岛素不足、血糖过高超过肾小管重吸收能力</td></tr>
+              </table></div>
+              <p><b>判断逻辑：</b>哪种成分"不该出现却出现了"，就说明处理该成分的环节出了问题是——大分子蛋白质/血细胞漏出 → 肾小球滤过坏了；葡萄糖没被重吸收 → 肾小管重吸收坏了（或血糖过高）。</p>
+              <div class="tip">糖尿病典型症状"三多一少"：多饮、多食、多尿、体重减少，由胰岛素分泌不足引起，可用胰岛素注射治疗（胰岛素是蛋白质，只能注射不能口服）。</div>
+            </div>
+          </details>
+
+        </div>
+      </div>
+
+      <div class="sub" id="s5-5">
+        <div class="sub-head"><h3>5.5 生命活动的调节（神经与激素）</h3><span class="toggle">点击折叠/展开</span></div>
+        <div class="sub-body">
+
+          <details class="kp" data-level="2">
+            <summary><span class="kp-title">反射与反射弧</span><span class="badge lv2">★★ 提升</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>神经调节的基本方式：</b>反射。分为<b>非条件反射</b>（生来就有，中枢在脊髓/脑干，如缩手反射、眨眼反射、膝跳反射）和<b>条件反射</b>（后天学习形成，中枢在<b>大脑皮层</b>，如"望梅止渴""谈虎色变"、听到铃声进教室）。</p>
+              <p><b>反射弧（五部分）：</b>感受器 → 传入神经 → 神经中枢 → 传出神经 → 效应器。反射必须通过<b>完整的反射弧</b>完成。</p>
+              <div class="kv">
+                <div class="cell"><b>传入神经受损：</b>无感觉、无反应（感受器产生的兴奋传不到中枢，也传不到效应器）</div>
+                <div class="cell"><b>传出神经受损：</b>有感觉、无反应（冲动能传到大脑产生感觉，但指令传不到效应器）</div>
+              </div>
+              <div class="warn">反射弧完整性判断是高频难点：<b>传入受损 → 无感觉无反应；传出受损 → 有感觉无反应</b>。先判断"有无感觉"就知道传入神经是否完好。</div>
+            </div>
+          </details>
+
+          <details class="kp" data-level="3">
+            <summary><span class="kp-title">激素调节与异常病症</span><span class="badge lv3">★★★ 冲刺</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <div class="tbl-wrap"><table>
+                <tr><th>激素</th><th>分泌部位</th><th>作用</th><th>分泌异常病症</th></tr>
+                <tr><td><b>生长激素</b></td><td>垂体</td><td>促进生长（尤其骨骼）</td><td>幼年不足：<b>侏儒症</b>（矮小但智力正常）；幼年过多：巨人症；成年过多：肢端肥大症</td></tr>
+                <tr><td><b>甲状腺激素</b></td><td>甲状腺</td><td>促进新陈代谢和生长发育，提高神经系统兴奋性</td><td>幼年不足：<b>呆小症</b>（矮小且智力低下）；成年不足：黏液性水肿；缺碘：地方性甲状腺肿（大脖子病）；过多：甲亢</td></tr>
+                <tr><td><b>胰岛素</b></td><td>胰岛</td><td>调节血糖（促进血糖合成糖原、降低血糖）</td><td>分泌不足：<b>糖尿病</b>（血糖升高、尿中含糖）</td></tr>
+              </table></div>
+              <p><b>侏儒症 vs 呆小症辨析：</b>两者都矮小，但侏儒症<b>智力正常</b>（幼年生长激素不足），呆小症<b>智力低下</b>（幼年甲状腺激素不足）。还可能导致生殖器官发育不良。</p>
+              <div class="warn">①胰岛素是<b>蛋白质</b>，只能<b>注射</b>不能口服（口服会被消化分解失效）；②侏儒症智力正常，呆小症智力低下——核心区分点。</div>
+            </div>
+          </details>
+
+        </div>
+      </div>
+
+      <div class="sub" id="s5-6">
+        <div class="sub-head"><h3>5.6 传染病与免疫</h3><span class="toggle">点击折叠/展开</span></div>
+        <div class="sub-body">
+
+          <details class="kp" data-level="1">
+            <summary><span class="kp-title">传染病及其预防</span><span class="badge lv1">★ 基础</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>传染病：</b>由<b>病原体</b>（细菌、病毒、寄生虫等）引起的、能在人与人之间或人与动物之间传播的疾病。特点：<b>传染性</b>和<b>流行性</b>。</p>
+              <div class="tbl-wrap"><table>
+                <tr><th>环节</th><th>含义</th><th>预防措施</th></tr>
+                <tr><td><b>传染源</b></td><td>能散播病原体的人或动物（<b>患者、携带者、患病动物</b>）</td><td><b>控制传染源</b>（隔离治疗病人、处理患病动物）</td></tr>
+                <tr><td><b>传播途径</b></td><td>病原体离开传染源到达健康人所经过的途径（空气、饮食、接触、生物媒介等）</td><td><b>切断传播途径</b>（戴口罩、勤洗手、消毒、消灭蚊虫）</td></tr>
+                <tr><td><b>易感人群</b></td><td>对某种传染病缺乏免疫力而容易感染的人群</td><td><b>保护易感人群</b>（锻炼身体、接种疫苗）</td></tr>
+              </table></div>
+              <div class="warn">易混：传染病<b>病原体</b>是引起传染病的微生物（如病毒、细菌）；<b>传染源</b>是散播病原体的<b>人或动物</b>。"H7N9 病毒"是病原体，"患 H7N9 的病人或禽类"是传染源。</div>
+            </div>
+          </details>
+
+          <details class="kp" data-level="2">
+            <summary><span class="kp-title">特异性免疫与非特异性免疫</span><span class="badge lv2">★★ 提升</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>人体的三道防线：</b></p>
+              <div class="tbl-wrap"><table>
+                <tr><th>防线</th><th>组成</th><th>作用</th><th>类型</th></tr>
+                <tr><td>第一道</td><td>皮肤和黏膜</td><td>阻挡、杀菌、清扫异物</td><td rowspan="2"><b>非特异性免疫</b>（生来就有，对多种病原体都有防御作用）</td></tr>
+                <tr><td>第二道</td><td>体液中的杀菌物质（如溶菌酶）和吞噬细胞</td><td>溶解病菌、吞噬病菌</td></tr>
+                <tr><td>第三道</td><td><b>免疫器官和免疫细胞</b>（胸腺、淋巴结、脾脏；淋巴细胞）</td><td>产生<b>抗体</b>，清除特定病原体</td><td><b>特异性免疫</b>（后天获得，只针对某一特定病原体）</td></tr>
+              </table></div>
+              <p><b>抗原与抗体：</b>引起人体产生抗体的物质叫<b>抗原</b>（如病原体、疫苗、异体器官）；淋巴细胞产生抵抗抗原的<b>特殊蛋白质</b>叫<b>抗体</b>。抗体与抗原的结合具有<b>特异性</b>（一种抗体只针对一种抗原）。</p>
+              <p><b>接种疫苗：</b>疫苗通常是用<b>失活或减毒的病原体</b>制成的，接种后刺激淋巴细胞产生抗体，属于<b>保护易感人群</b>，获得<b>特异性免疫</b>。</p>
+              <div class="tip">记忆：第一、二道防线是"生来就有的"非特异性免疫；第三道防线是"后天产生的"特异性免疫。疫苗 → 抗体 → 特异性免疫 → 保护易感人群，是一条逻辑链。</div>
+            </div>
+          </details>
+
+        </div>
+      </div>
+
+      <div class="sub" id="s5-7">
+        <div class="sub-head"><h3>5.7 用药、急救与健康</h3><span class="toggle">点击折叠/展开</span></div>
+        <div class="sub-body">
+
+          <details class="kp" data-level="2">
+            <summary><span class="kp-title">安全用药</span><span class="badge lv2">★★ 提升</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>药物分类：</b><b>处方药（Rx）</b>必须凭执业医师处方购买；<b>非处方药（OTC）</b>可自行判断购买。</p>
+              <p><b>用药安全：</b>用药前阅读说明书（适应症、用法用量、禁忌、不良反应、生产日期和有效期）；不滥用抗生素；中药也有副作用，不能因为天然就多吃。</p>
+              <div class="tip">"是药三分毒"，用药要遵医嘱、按说明书。OTC 也要按剂量服用，不能随意加量。</div>
+            </div>
+          </details>
+
+          <details class="kp" data-level="3">
+            <summary><span class="kp-title">急救：心肺复苏、海姆立克与止血</span><span class="badge lv3">★★★ 冲刺</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>心肺复苏（CPR）：</b>用于心跳呼吸骤停者。操作顺序：<b>胸外按压 → 开放气道 → 人工呼吸</b>（C-A-B）。胸外按压与人工呼吸比例 <b>30:2</b>（按压 30 次，人工呼吸 2 次）。按压位置：胸骨下段。同时拨打 120。</p>
+              <p><b>海姆立克急救法：</b>用于气道被异物梗阻。从背后环抱患者，双手握拳抵住其<b>上腹部（肚脐上方）</b>，快速向内向上冲击，利用<b>肺内气压</b>把异物冲出。</p>
+              <p><b>出血类型与止血：</b></p>
+              <div class="kv">
+                <div class="cell"><b>动脉出血：</b>血色鲜红、喷射状流出 → 在<b>近心端</b>止血（按压/扎紧靠近心脏一侧）</div>
+                <div class="cell"><b>静脉出血：</b>血色暗红、缓慢流出 → 在<b>远心端</b>止血</div>
+                <div class="cell"><b>毛细血管出血：</b>血色红、渗出 → 清洗消毒后自然凝固或创可贴</div>
+              </div>
+              <div class="warn">①动脉出血血鲜红、喷射，要在<b>近心端</b>止血（动脉血从心脏流向全身，压近心端阻断血流）；②静脉出血压<b>远心端</b>。两者方向相反，是高频考点。</div>
+            </div>
+          </details>
+
+        </div>
+      </div>
+
+      <div class="sub" id="s5-8">
+        <div class="sub-head"><h3>5.8 扩展与初高衔接：人体稳态</h3><span class="toggle">点击折叠/展开</span></div>
+        <div class="sub-body">
+
+          <details class="kp" data-level="3">
+            <summary><span class="kp-title">四大系统协同维持稳态</span><span class="badge lv3">★★★ 冲刺</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p>初中阶段要求建立<b>"人体稳态"</b>的整体观念：呼吸、消化、循环、泌尿四大系统不是孤立的，而是<b>协同维持细胞正常代谢</b>的统一整体。</p>
+              <div class="kv">
+                <div class="cell"><b>消化系统</b>：提供营养物质（葡萄糖、氨基酸等）</div>
+                <div class="cell"><b>呼吸系统</b>：提供氧气、排出 CO₂</div>
+                <div class="cell"><b>循环系统</b>：运输物质（把营养和 O₂ 运到细胞，把废物运走）</div>
+                <div class="cell"><b>泌尿系统</b>：排出代谢废物（尿素等），调节水和无机盐平衡</div>
+              </div>
+              <p>高中将进一步学习<b>内环境稳态</b>概念：细胞外液（血浆、组织液、淋巴）的理化性质（温度、pH、渗透压）和化学成分保持<b>相对稳定</b>，是机体进行正常生命活动的必要条件；稳态的调节机制是<b>神经—体液—免疫调节网络</b>。</p>
+              <div class="tip">健康生活方式：合理膳食、适量运动、戒烟限酒、心理平衡。健康不仅是没有疾病，还包括身体上、心理上和社会适应的良好状态。</div>
+            </div>
+          </details>
+
+        </div>
+      </div>
+    </section>
+    <!-- ==================== 主题六：遗传与进化 ==================== -->
+    <section class="theme" id="sec6">
+      <div class="theme-head"><span class="num">六</span><h2>遗传与进化</h2><span class="sec-prog"></span></div>
+      <p class="theme-desc">生殖和发育、基因控制性状、基因传递与变异、生命的起源和进化。遗传概率计算是中考高频压轴题，达尔文自然选择学说是规范答题重点。</p>
+
+      <div class="sub" id="s6-1">
+        <div class="sub-head"><h3>6.1 生殖和发育</h3><span class="toggle">点击折叠/展开</span></div>
+        <div class="sub-body">
+
+          <details class="kp" data-level="2">
+            <summary><span class="kp-title">有性生殖与无性生殖</span><span class="badge lv2">★★ 提升</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>有性生殖：</b>由<b>两性生殖细胞（精子和卵细胞）结合成受精卵</b>，由受精卵发育成新个体。后代具有双亲遗传特性，变异性大、适应性强。</p>
+              <p><b>无性生殖：</b><b>不经过两性生殖细胞结合</b>，由母体直接产生新个体。后代只具有母体遗传特性，能保持亲本优良性状、繁殖快。常见方式：<b>嫁接、扦插、压条、组织培养</b>、分裂生殖、出芽生殖、孢子生殖。</p>
+              <p><b>嫁接关键：</b>接穗和砧木的<b>形成层紧密结合</b>（形成层细胞分裂使两者愈合成活）。成活后表现为<b>接穗</b>的性状（如果结出接穗品种的果实）。</p>
+              <div class="kv">
+                <div class="cell"><b>嫁接</b>：把一支植物枝或芽接到另一植物体上，形成层结合是关键；保持接穗优良性状</div>
+                <div class="cell"><b>扦插</b>：剪取植物茎段插入土壤，如月季、葡萄；保持母本性状</div>
+                <div class="cell"><b>组织培养</b>：利用植物细胞全能性，在无菌条件下培养组织/细胞成完整植株，可快速繁殖、培育脱毒苗</div>
+              </div>
+              <div class="tip">判断依据：是否经过<b>两性生殖细胞结合</b>。种子繁殖（经过受精）是有性生殖；嫁接、扦插、压条、组织培养是无性生殖。</div>
+            </div>
+          </details>
+
+          <details class="kp" data-level="2">
+            <summary><span class="kp-title">变态发育：完全变态与不完全变态</span><span class="badge lv2">★★ 提升</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <div class="tbl-wrap"><table>
+                <tr><th>类型</th><th>发育过程</th><th>特点</th><th>代表</th></tr>
+                <tr><td><b>完全变态发育</b></td><td>卵 → <b>幼虫</b> → <b>蛹</b> → 成虫</td><td>有"蛹"期，幼虫与成虫差异大</td><td>家蚕、蝴蝶、蚊、蝇、蜜蜂</td></tr>
+                <tr><td><b>不完全变态发育</b></td><td>卵 → <b>若虫</b> → 成虫</td><td><b>无"蛹"期</b>，若虫与成虫形态相似</td><td>蝗虫、蟋蟀、螳螂、蟑螂</td></tr>
+              </table></div>
+              <p><b>鸟卵结构：</b>卵壳（保护、气孔透气）→ 卵壳膜 → 气室（提供氧气）→ 卵白（提供水分和营养、保护）→ 卵黄（主要营养）→ <b>胚盘</b>（含细胞核，是<b>胚胎发育部位</b>，受精后色浓、未受精色浅）→ 系带（固定卵黄）。</p>
+              <div class="warn">①完全变态有<b>蛹期</b>，不完全变态没有——判断关键看是否有"蛹"；②鸟卵中<b>胚盘</b>含细胞核，是发育成雏鸟的部位，不是卵黄（卵黄只提供营养）。</div>
+            </div>
+          </details>
+
+          <details class="kp" data-level="1">
+            <summary><span class="kp-title">人的生殖和发育</span><span class="badge lv1">★ 基础</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>男性生殖系统：</b>睾丸（产生精子、分泌雄性激素）。<b>女性生殖系统：</b>卵巢（产生卵细胞、分泌雌性激素）、输卵管（受精场所）、子宫（胚胎发育场所）、阴道（产道）。</p>
+              <p><b>受精过程：</b>精子与卵细胞在<b>输卵管</b>结合形成受精卵 → 受精卵边分裂边移动到<b>子宫</b>着床（怀孕）→ 胚胎在子宫内发育约 280 天（40 周）→ 分娩。</p>
+              <p><b>胎儿与母体物质交换：</b>胎儿通过<b>胎盘和脐带</b>从母体获得营养物质和氧气，并排出废物。（胎儿自身呼吸、消化系统不工作，靠胎盘）</p>
+              <div class="warn">①受精场所是<b>输卵管</b>，胚胎发育场所是<b>子宫</b>——两个不同部位；②胎儿通过<b>胎盘</b>与母体交换物质，不是通过自己的消化/呼吸系统。</div>
+            </div>
+          </details>
+
+        </div>
+      </div>
+
+      <div class="sub" id="s6-2">
+        <div class="sub-head"><h3>6.2 基因的遗传（高频压轴）</h3><span class="toggle">点击折叠/展开</span></div>
+        <div class="sub-body">
+
+          <details class="kp" data-level="1">
+            <summary><span class="kp-title">基因控制生物的性状</span><span class="badge lv1">★ 基础</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>性状：</b>生物体的形态结构、生理特性和行为方式（如单眼皮/双眼皮、有耳垂/无耳垂、血型）。</p>
+              <p><b>相对性状：</b><b>同种生物同一性状的不同表现形式</b>（如人的单眼皮和双眼皮）。判断要点：同种生物、同一性状、不同表现。</p>
+              <p><b>基因与性状：</b>基因控制生物的性状。转基因技术证明：把一种生物的基因转入另一种生物，后者就表现出该基因控制的性状（如把大鼠生长激素基因转入小鼠，小鼠长成"超级鼠"）。</p>
+              <div class="tip">性状 = 基因控制 + 环境影响。如长颈鹿的长颈由基因决定，但也受环境（食物）影响。</div>
+            </div>
+          </details>
+
+          <details class="kp" data-level="2">
+            <summary><span class="kp-title">显性性状与隐性性状的判断</span><span class="badge lv2">★★ 提升</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>基因组成：</b>控制性状的基因有显性（用大写字母如 A）和隐性（用小写字母如 a）。体细胞中基因<b>成对</b>存在：</p>
+              <div class="kv">
+                <div class="cell"><b>AA</b>：显性纯合，表现<b>显性性状</b></div>
+                <div class="cell"><b>Aa</b>：杂合，表现<b>显性性状</b>（隐性基因被掩盖）</div>
+                <div class="cell"><b>aa</b>：隐性纯合，表现<b>隐性性状</b></div>
+              </div>
+              <p><b>判断显隐性的方法：</b></p>
+              <ul>
+                <li><b>"无中生有为隐性"</b>：双亲都无某性状，子代出现了 → 该性状为<b>隐性</b>（如父母都双眼皮，孩子单眼皮 → 单眼皮是隐性）。</li>
+                <li><b>"有中生无"反推</b>：双亲都有某性状，子代出现了新性状 → 新性状为隐性。</li>
+              </ul>
+              <div class="tip">生殖细胞中基因<b>成单</b>存在（A 或 a），体细胞中基因<b>成对</b>存在（AA/Aa/aa）。受精时精子和卵细胞各提供一个基因，恢复成对。</div>
+            </div>
+          </details>
+
+          <details class="kp" data-level="3">
+            <summary><span class="kp-title">遗传图解与概率计算（压轴）</span><span class="badge lv3">★★★ 冲刺</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>解题步骤（规范答题）：</b></p>
+              <ol>
+                <li>根据"无中生有为隐性"判断显隐性；</li>
+                <li>写出双亲的基因组成（隐性性状个体一定是 aa，显性个体至少有一个 A）；</li>
+                <li>写出双亲产生的生殖细胞类型（A 或 a）；</li>
+                <li>用棋盘法/分支法列出子代基因组成及比例；</li>
+                <li>计算表现型比例和特定性状概率。</li>
+              </ol>
+              <p><b>经典例题：</b>父母均为双眼皮（基因型待求），生了一个单眼皮孩子（aa）。则单眼皮为<b>隐性</b>，单眼皮孩子基因型为 <b>aa</b>，这两个 a 分别来自父母 → 父母都至少有一个 a，且表现为双眼皮（显性）→ 父母基因型都是 <b>Aa</b>。</p>
+              <p>Aa × Aa 的子代：AA : Aa : aa = <b>1 : 2 : 1</b>；表现型：双眼皮 : 单眼皮 = <b>3 : 1</b>。再生一个孩子是双眼皮的概率为 <b>3/4（75%）</b>，是单眼皮的概率为 <b>1/4（25%）</b>。</p>
+              <div class="formula"><b>生男生女概率：</b>生男生女取决于<b>精子</b>含 X 还是 Y 染色体（含 X 的精子与卵结合生女 XX，含 Y 的精子与卵结合生男 XY）。两种精子与卵结合机会均等 → 生男生女概率各为 <b>50%</b>。<span class="note">生男生女由父亲决定（精子类型），与母亲无关；"生男生女责任在男方"的科学依据即在此。</span></div>
+              <div class="warn">①概率计算时，每胎独立，"已生一个女孩，下一胎是男孩的概率"仍是 50%（不受之前影响）；②"生一个双眼皮男孩" = 双眼皮概率 × 男孩概率 = 3/4 × 1/2 = 3/8。</div>
+            </div>
+          </details>
+
+        </div>
+      </div>
+
+      <div class="sub" id="s6-3">
+        <div class="sub-head"><h3>6.3 变异与进化</h3><span class="toggle">点击折叠/展开</span></div>
+        <div class="sub-body">
+
+          <details class="kp" data-level="2">
+            <summary><span class="kp-title">可遗传变异与不可遗传变异</span><span class="badge lv2">★★ 提升</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <div class="tbl-wrap"><table>
+                <tr><th>类型</th><th>原因</th><th>能否遗传</th><th>实例</th></tr>
+                <tr><td><b>可遗传变异</b></td><td><b>遗传物质</b>发生改变</td><td>能遗传给后代</td><td>杂交育种（袁隆平水稻）、太空诱变（太空椒）、转基因、白化病</td></tr>
+                <tr><td><b>不可遗传变异</b></td><td>仅由<b>环境</b>引起，遗传物质未变</td><td>不能遗传</td><td>晒黑的皮肤、水肥充足长的壮秧、锻炼发达的肌肉</td></tr>
+              </table></div>
+              <p><b>判断关键：</b>看<b>遗传物质是否改变</b>。遗传物质变了 → 可遗传；只是环境引起的 → 不可遗传。</p>
+              <div class="warn">"一母生九子，九子各不同"是可遗传变异（基因重组）；"南橘北枳"是环境引起的不可遗传变异（遗传物质没变）。</div>
+            </div>
+          </details>
+
+          <details class="kp" data-level="3">
+            <summary><span class="kp-title">达尔文自然选择学说（规范答题模板）</span><span class="badge lv3">★★★ 冲刺</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>自然选择学说四要点（规范答题顺序）：</b></p>
+              <ol>
+                <li><b>过度繁殖</b>：生物普遍有过度繁殖的倾向（产生大量后代）；</li>
+                <li><b>生存斗争</b>：为争夺有限的食物和空间，生物进行生存斗争；</li>
+                <li><b>遗传和变异</b>：生物都有遗传和变异的特性，<b>变异是不定向的</b>（有的有利、有的不利）；</li>
+                <li><b>适者生存</b>：具有有利变异的个体在生存斗争中容易生存并繁殖后代，<b>自然选择是定向的</b>（定向选择有利变异）。</li>
+              </ol>
+              <p><b>核心结论：</b>自然选择使生物<b>定向</b>进化，适应环境的性状被积累加强。环境的<b>选择</b>决定了进化的方向（如长颈鹿的长颈是自然选择结果，不是"用进废退"）。</p>
+              <p><b>典型例题（长颈鹿）：</b>古代长颈鹿有长颈和短颈变异（不定向）→ 食物缺乏时，长颈个体能吃到高处树叶而生存（生存斗争）→ 长颈个体生存并繁殖后代（适者生存）→ 经过长期自然选择，形成现在的长颈鹿（自然选择是定向的）。</p>
+              <div class="warn">①变异是<b>不定向</b>的，自然选择是<b>定向</b>的——常考辨析；②不是"长颈鹿因为经常吃高处树叶所以脖子变长"（这是拉马克的用进废退观点，已被自然选择学说取代）；③农药对害虫起<b>选择</b>作用，不是害虫为了抗药而产生抗药性（抗药性变异本来就存在，农药只是选择）。</div>
+            </div>
+          </details>
+
+        </div>
+      </div>
+
+      <div class="sub" id="s6-4">
+        <div class="sub-head"><h3>6.4 扩展与初高衔接</h3><span class="toggle">点击折叠/展开</span></div>
+        <div class="sub-body">
+
+          <details class="kp" data-level="3">
+            <summary><span class="kp-title">扩展：转基因与克隆技术</span><span class="badge lv3">★★★ 冲刺</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>转基因技术：</b>把一种生物的<b>基因</b>转入另一种生物，使其表现出该基因控制的性状。原理：基因控制性状。应用：抗虫棉（转 Bt 毒蛋白基因）、利用大肠杆菌生产人胰岛素（转入人胰岛素基因）、超级鼠。</p>
+              <p><b>克隆技术：</b><b>不经过两性生殖细胞结合</b>，由体细胞核移植培育新个体，属于<b>无性生殖</b>。克隆羊多莉的性状与提供细胞核的母羊相同（细胞核含遗传物质）。应用：保护濒危物种、克隆器官用于移植。</p>
+              <p><b>两者区别：</b>转基因是<b>转移基因</b>（产生新性状组合），克隆是<b>复制个体</b>（保持原有性状）。</p>
+              <p><b>伦理问题：</b>人类基因组计划与基因检测带来隐私、歧视等伦理问题；克隆人违反伦理道德，被国际社会反对。要正确认识科技的两面性（转基因食品安全争论、克隆技术滥用风险）。</p>
+              <div class="tip">联系考点：克隆属无性生殖（无两性细胞结合），转基因涉及基因重组。多莉羊案例说明细胞核控制遗传（主题一已讲）。</div>
+            </div>
+          </details>
+
+          <details class="kp" data-level="3">
+            <summary><span class="kp-title">初高衔接：基因分离定律与分子结构</span><span class="badge lv3">★★★ 冲刺</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p>高中将进一步学习：</p>
+              <ul>
+                <li><b>基因的分离定律</b>：孟德尔用豌豆杂交实验发现，杂合子（Aa）自交后代性状分离比 3:1，测交 1:1；本质是减数分裂时<b>等位基因随同源染色体分开而分离</b>。</li>
+                <li><b>分子结构关系</b>：染色体 &gt; DNA &gt; 基因；基因是有遗传效应的 DNA 片段；DNA 是规则的双螺旋结构；染色体由 DNA 和蛋白质组成。</li>
+              </ul>
+              <p><b>三者关系图：</b>细胞核 → 染色体（DNA + 蛋白质）→ DNA（双螺旋）→ 基因（有遗传效应的 DNA 片段，控制性状）。一条 DNA 上有许多基因。</p>
+              <div class="tip">初中只需掌握"基因在染色体上、DNA 是主要遗传物质"的定性关系，高中再学定量计算（分离定律、自由组合定律）和分子结构细节。</div>
+            </div>
+          </details>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 主题七：生物学与社会·跨学科实践 ==================== -->
+    <section class="theme" id="sec7">
+      <div class="theme-head"><span class="num">七</span><h2>生物学与社会·跨学科实践</h2><span class="sec-prog"></span></div>
+      <p class="theme-desc">新课标强调实践与跨学科融合：模型制作、发酵食品制作、植物栽培与动物饲养等。考查从"知识记忆"转向"实践探究"。</p>
+
+      <div class="sub" id="s7-1">
+        <div class="sub-head"><h3>7.1 模型制作</h3><span class="toggle">点击折叠/展开</span></div>
+        <div class="sub-body">
+
+          <details class="kp" data-level="2">
+            <summary><span class="kp-title">生物学模型制作</span><span class="badge lv2">★★ 提升</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>模型：</b>人们为了直观地认识认识对象，依据一定的相似性制作的实物或示意性结构。常见的生物学模型有物理模型（实物）、概念模型（如流程图）、数学模型（如公式、曲线）。</p>
+              <p><b>常见制作实践：</b></p>
+              <div class="kv">
+                <div class="cell"><b>细胞模型</b>：用橡皮泥/果冻等材料制作动/植物细胞结构模型，标注各部分名称和功能</div>
+                <div class="cell"><b>DNA 双螺旋模型</b>：用铁丝、塑料珠等构建 DNA 双螺旋结构，理解其空间形态</div>
+                <div class="cell"><b>生态系统模型</b>：制作生态瓶或生态系统组成概念图，表现生产者、消费者、分解者的关系</div>
+              </div>
+              <p><b>考查方向：</b>说出模型各部分对应的结构及功能；解释模型体现的生物学原理（如生态瓶中各成分比例）。</p>
+              <div class="tip">模型制作的要点：①结构对应准确；②体现生物学原理；③能用语言解释模型各部分的意义。</div>
+            </div>
+          </details>
+
+        </div>
+      </div>
+
+      <div class="sub" id="s7-2">
+        <div class="sub-head"><h3>7.2 发酵食品制作</h3><span class="toggle">点击折叠/展开</span></div>
+        <div class="sub-body">
+
+          <details class="kp" data-level="2">
+            <summary><span class="kp-title">发酵食品的原理与应用</span><span class="badge lv2">★★ 提升</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>发酵：</b>利用<b>微生物</b>（细菌、真菌）的代谢活动，制作食品的过程。</p>
+              <div class="tbl-wrap"><table>
+                <tr><th>食品</th><th>利用的微生物</th><th>原理</th></tr>
+                <tr><td>酿酒、面包、馒头</td><td><b>酵母菌</b>（真菌）</td><td>无氧呼吸产生酒精（酿酒）；产生 CO₂ 使面团膨松（面包/馒头）</td></tr>
+                <tr><td>酸奶、泡菜</td><td><b>乳酸菌</b>（细菌）</td><td>无氧条件下发酵产生乳酸</td></tr>
+                <tr><td>醋</td><td><b>醋酸菌</b>（细菌）</td><td>发酵产生醋酸</td></tr>
+                <tr><td>酱油、豆瓣酱</td><td><b>霉菌</b>（如米曲霉）等</td><td>霉菌分解有机物</td></tr>
+              </table></div>
+              <p><b>实践要点：</b>制作酸奶/泡菜要<b>密封</b>（创造无氧环境利于乳酸菌发酵）；酿酒要"前松后紧"（先通气让酵母菌繁殖，后密封产生酒精）；温度要适宜（微生物生长繁殖需要适宜温度）。</p>
+              <div class="tip">发酵食品考查常结合微生物的呼吸方式：酵母菌有氧呼吸产生 CO₂ 和水，无氧呼吸产生酒精和 CO₂；乳酸菌只能无氧呼吸产生乳酸。</div>
+            </div>
+          </details>
+
+        </div>
+      </div>
+
+      <div class="sub" id="s7-3">
+        <div class="sub-head"><h3>7.3 植物栽培与动物饲养</h3><span class="toggle">点击折叠/展开</span></div>
+        <div class="sub-body">
+
+          <details class="kp" data-level="2">
+            <summary><span class="kp-title">植物栽培与动物饲养实践</span><span class="badge lv2">★★ 提升</span><label class="done-box"><input type="checkbox" class="kp-done">已掌握</label></summary>
+            <div class="kp-body">
+              <p><b>植物栽培实践要点（综合运用光合作用、呼吸作用、蒸腾作用、矿质营养知识）：</b></p>
+              <ul>
+                <li>合理灌溉、合理施肥（提供无机盐）；</li>
+                <li>合理密植、延长光照（增强光合作用）；</li>
+                <li>中耕松土（保证根部呼吸）；</li>
+                <li>移栽带土坨、剪掉部分枝叶、阴晴天的傍晚移栽（保护根毛、降低蒸腾作用，提高成活率）；</li>
+                <li>夜间降温（抑制呼吸作用，减少有机物消耗）。</li>
+              </ul>
+              <p><b>动物饲养实践要点：</b>了解饲养对象的食性、生活习性，提供适宜的温度、食物、水分和生存空间；及时清理粪便（防止微生物滋生、保持环境）；观察并记录动物行为，探究影响动物生活的因素。</p>
+              <p><b>考查方向：</b>用生物学原理解释栽培/饲养措施（如"为什么要剪掉部分枝叶？""为什么要中耕松土？"），体现知识迁移和应用能力。</p>
+              <div class="tip">这类题的答题套路：先指出措施的生物学原理（光合/呼吸/蒸腾/吸收），再说明该措施的作用（增强/抑制某生理过程，提高成活率/产量）。</div>
+            </div>
+          </details>
+
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p>本手册依据《义务教育生物学课程标准（2022年版）》七大主题（生物体的结构层次、生物的多样性、生物与环境、植物的生活、人体生理与健康、遗传与进化、生物学与社会·跨学科实践）整理，内容按"基础 → 提升 → 冲刺"由浅入深编排。</p>
+      <p>学习建议：①按难度筛选，先过 ★ 基础考点；②结构类考点对照"结构与功能相适应"观念记忆；③用"已掌握"勾选跟踪进度；④考前重点攻克血液循环、三大生理作用、遗传概率等高频难点；⑤学有余力时，逐节攻克"微专题"与"扩展"卡片（含初高衔接），完成从"会做题"到"会建模"的进阶。祝中考顺利！</p>
+    </footer>
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /layout -->
+
+<button id="toTop" title="回到顶部">↑</button><script>
+(function(){
+  "use strict";
+  var STORE_DONE = "bio2022_done_v1";
+  var STORE_THEME = "bio2022_theme_v1";
+
+  var kps = Array.prototype.slice.call(document.querySelectorAll("details.kp"));
+  var subs = Array.prototype.slice.call(document.querySelectorAll(".sub"));
+  var sections = Array.prototype.slice.call(document.querySelectorAll("section.theme"));
+  var searchEl = document.getElementById("search");
+  var levelEl = document.getElementById("levelFilter");
+  var resultInfo = document.getElementById("resultInfo");
+  var progFill = document.getElementById("progFill");
+  var progText = document.getElementById("progText");
+
+  // ---------- 编号 ----------
+  kps.forEach(function(el, i){ el.setAttribute("data-kp", String(i)); });
+
+  // ---------- 主题 ----------
+  function applyTheme(t){
+    if(t === "dark"){ document.documentElement.setAttribute("data-theme","dark"); }
+    else{ document.documentElement.removeAttribute("data-theme"); }
+  }
+  var savedTheme = null;
+  try{ savedTheme = localStorage.getItem(STORE_THEME); }catch(e){}
+  if(savedTheme){ applyTheme(savedTheme); }
+  document.getElementById("themeBtn").addEventListener("click", function(){
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    var next = dark ? "light" : "dark";
+    applyTheme(next);
+    try{ localStorage.setItem(STORE_THEME, next); }catch(e){}
+  });
+
+  // ---------- 已掌握进度 ----------
+  function loadDone(){
+    try{
+      var raw = localStorage.getItem(STORE_DONE);
+      if(!raw) return {};
+      var arr = JSON.parse(raw);
+      var map = {};
+      arr.forEach(function(i){ map[i] = true; });
+      return map;
+    }catch(e){ return {}; }
+  }
+  function saveDone(map){
+    var arr = Object.keys(map).map(Number);
+    try{ localStorage.setItem(STORE_DONE, JSON.stringify(arr)); }catch(e){}
+  }
+  var doneMap = loadDone();
+
+  function refreshProgress(){
+    var total = kps.length, done = 0;
+    kps.forEach(function(el){
+      var idx = el.getAttribute("data-kp");
+      var checked = el.querySelector(".kp-done").checked;
+      el.classList.toggle("mastered", checked);
+      if(checked) done++;
+    });
+    if(total > 0){
+      var pct = Math.round(done / total * 100);
+      progFill.style.width = pct + "%";
+      progText.textContent = pct + "%（" + done + "/" + total + "）";
+    }
+    // 分节进度
+    sections.forEach(function(sec){
+      var secKps = sec.querySelectorAll("details.kp");
+      var span = sec.querySelector(".sec-prog");
+      if(!span) return;
+      if(secKps.length === 0){ span.textContent = ""; return; }
+      var d = 0;
+      secKps.forEach(function(el){ if(el.querySelector(".kp-done").checked) d++; });
+      span.textContent = "已掌握 " + d + " / " + secKps.length;
+    });
+    var sideStats = document.getElementById("sideStats");
+    if(sideStats){
+      sideStats.innerHTML = "总进度：<b>" + done + " / " + total + "</b><br>已完成 " + Math.round(done/total*100) + "%，加油！";
+    }
+  }
+
+  kps.forEach(function(el){
+    var idx = el.getAttribute("data-kp");
+    var box = el.querySelector(".kp-done");
+    if(doneMap[idx]){ box.checked = true; }
+    el.classList.toggle("mastered", box.checked);
+    // 点击勾选框不折叠卡片
+    var label = el.querySelector(".done-box");
+    label.addEventListener("click", function(e){ e.stopPropagation(); });
+    box.addEventListener("change", function(){
+      if(box.checked){ doneMap[idx] = true; } else { delete doneMap[idx]; }
+      saveDone(doneMap);
+      refreshProgress();
+    });
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", function(){
+    if(!confirm("确定清空所有“已掌握”记录吗？")) return;
+    kps.forEach(function(el){
+      el.querySelector(".kp-done").checked = false;
+      el.classList.remove("mastered");
+    });
+    doneMap = {};
+    saveDone(doneMap);
+    refreshProgress();
+  });
+
+  // ---------- 展开/收起 ----------
+  function setSubCollapsed(body, collapsed){
+    body.classList.toggle("collapsed", collapsed);
+  }
+  Array.prototype.slice.call(document.querySelectorAll(".sub-head")).forEach(function(h){
+    h.addEventListener("click", function(){
+      var body = h.parentElement.querySelector(".sub-body");
+      if(body) setSubCollapsed(body, !body.classList.contains("collapsed"));
+    });
+  });
+  document.getElementById("expandAll").addEventListener("click", function(){
+    kps.forEach(function(el){ el.open = true; });
+    subs.forEach(function(s){ var b = s.querySelector(".sub-body"); if(b) setSubCollapsed(b, false); });
+  });
+  document.getElementById("collapseAll").addEventListener("click", function(){
+    kps.forEach(function(el){ el.open = false; });
+    subs.forEach(function(s){ var b = s.querySelector(".sub-body"); if(b) setSubCollapsed(b, true); });
+  });
+
+  // ---------- 搜索 + 难度筛选 ----------
+  function normalize(s){ return (s || "").toLowerCase().replace(/\s+/g, ""); }
+  function applyFilters(){
+    var q = normalize(searchEl.value);
+    var lv = levelEl.value; // "0"=全部
+    var filtering = q.length > 0 || lv !== "0";
+    var shown = 0;
+    kps.forEach(function(el){
+      var matchQ = !q || normalize(el.textContent).indexOf(q) !== -1;
+      var matchLv = lv === "0" || el.getAttribute("data-level") === lv;
+      var ok = matchQ && matchLv;
+      el.classList.toggle("hidden", !ok);
+      if(ok){
+        shown++;
+        if(filtering){ el.open = true; }
+      }
+    });
+    if(filtering){
+      resultInfo.textContent = "找到 " + shown + " 个考点";
+    }else{
+      resultInfo.textContent = "";
+    }
+  }
+  var searchTimer = null;
+  searchEl.addEventListener("input", function(){
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(applyFilters, 120);
+  });
+  levelEl.addEventListener("change", applyFilters);
+
+  // ---------- 统计 ----------
+  document.getElementById("statKp").textContent = kps.length;
+  document.getElementById("statSub").textContent = subs.length;
+
+  // ---------- 侧栏高亮（scrollspy） ----------
+  var navLinks = {};
+  Array.prototype.slice.call(document.querySelectorAll("#nav a")).forEach(function(a){
+    var id = a.getAttribute("href").slice(1);
+    navLinks[id] = a;
+  });
+  var targets = [];
+  Object.keys(navLinks).forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) targets.push(el);
+  });
+  function setActive(id){
+    Object.keys(navLinks).forEach(function(k){ navLinks[k].classList.remove("active"); });
+    if(navLinks[id]) navLinks[id].classList.add("active");
+  }
+  if("IntersectionObserver" in window){
+    var visible = {};
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ visible[en.target.id] = en.isIntersecting; });
+      // 取最靠前的可见目标
+      for(var i = 0; i < targets.length; i++){
+        var t = targets[i];
+        if(visible[t.id]){ setActive(t.id); break; }
+      }
+    }, { rootMargin: "-70px 0px -60% 0px", threshold: 0 });
+    targets.forEach(function(t){ io.observe(t); });
+  }
+
+  // ---------- 移动端菜单 ----------
+  var sidebar = document.getElementById("sidebar");
+  document.getElementById("menuBtn").addEventListener("click", function(e){
+    e.stopPropagation();
+    sidebar.classList.toggle("open");
+  });
+  document.addEventListener("click", function(e){
+    if(sidebar.classList.contains("open") && !sidebar.contains(e.target) && e.target.id !== "menuBtn"){
+      sidebar.classList.remove("open");
+    }
+  });
+  Array.prototype.slice.call(document.querySelectorAll("#nav a")).forEach(function(a){
+    a.addEventListener("click", function(e){
+      var id = a.getAttribute("href").slice(1);
+      var target = document.getElementById(id);
+      sidebar.classList.remove("open");
+      if(!target) return;
+      e.preventDefault();
+      var topBar = document.getElementById("topbar");
+      var offset = (topBar ? topBar.offsetHeight : 0) + 14;
+      var y = target.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - offset;
+      if(y < 0) y = 0;
+      try{
+        window.scrollTo({ top: y, behavior: "smooth" });
+      }catch(err){
+        window.scrollTo(0, y);
+      }
+      try{
+        if(history && history.replaceState){ history.replaceState(null, "", "#" + id); }
+      }catch(err){ /* 沙箱预览中可能禁用，忽略 */ }
+    });
+  });
+
+  // ---------- 打印 ----------
+  var savedOpen = null;
+  window.addEventListener("beforeprint", function(){
+    savedOpen = kps.map(function(el){ return el.open; });
+    kps.forEach(function(el){ el.open = true; });
+    subs.forEach(function(s){ var b = s.querySelector(".sub-body"); if(b) setSubCollapsed(b, false); });
+  });
+  window.addEventListener("afterprint", function(){
+    if(savedOpen){ kps.forEach(function(el, i){ el.open = savedOpen[i]; }); savedOpen = null; }
+  });
+  document.getElementById("printBtn").addEventListener("click", function(){ window.print(); });
+
+  // ---------- 回到顶部 ----------
+  var toTop = document.getElementById("toTop");
+  window.addEventListener("scroll", function(){
+    toTop.style.display = window.scrollY > 600 ? "block" : "none";
+  }, { passive: true });
+  toTop.addEventListener("click", function(){
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  // ---------- 初始 ----------
+  refreshProgress();
+})();
+</script>
+</body>
+</html>
