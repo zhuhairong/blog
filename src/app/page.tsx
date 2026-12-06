@@ -113,6 +113,16 @@ const TOOLS: Tool[] = [
         to: '#be123c',
         glow: '244, 63, 94',
     },
+    {
+        href: '/physics-core.html',
+        title: '物理核心考点手册',
+        desc: '义务教育物理核心考点手册（2022年版课标），按主题分级整理考点，支持搜索、难度筛选、学习进度标记与深色模式。',
+        icon: '⚛️',
+        tags: ['考点手册', '难度分级', '进度标记'],
+        from: '#6366f1',
+        to: '#4338ca',
+        glow: '99, 102, 241',
+    },
 ];
 
 const FEATURED = TOOLS[0];
