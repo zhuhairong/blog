@@ -21,7 +21,7 @@
  *            tan = 对边/邻边 = COL.int（黄）                          *
  * ------------------------------------------------------------------ */
 
-const CHAPTER = { number: 1, title: '三角函数', minutes: 3, language: 'zh' };
+const CHAPTER = { number: 1, title: '三角函数', minutes: 3, language: 'zh', next: '../ch02/' };
 
 const CS = COL.nat;    // sin：对边
 const CC = COL.whole;  // cos：邻边
@@ -388,7 +388,7 @@ const BEATS = [
 // 10. 结束 ---------------------------------------------------------------
 ['finish', '完成', () => {
   panel(0);
-}, { ask: done => finishCard }],
+}, { ask: finishCard }],
 
 ];
 

@@ -1,0 +1,283 @@
+window.TIMINGS = {
+ "intro": {
+  "dur": 20.256,
+  "marks": {
+   "amp": 3.594,
+   "freq": 4.74,
+   "phase": 5.859,
+   "gen": 7.643,
+   "plan": 14.453
+  },
+  "cues": [
+   [
+    0.102,
+    "\u73b0\u5b9e\u91cc\u7684\u6ce2\uff0c\u4e0d\u5168\u662f\u6807\u51c6\u6b63\u5f26\u66f2\u7ebf\u3002"
+   ],
+   [
+    3.594,
+    "\u6709\u7684\u4e2a\u5b50\u9ad8\uff0c\u6709\u7684\u6446\u5f97\u5feb\uff0c\u6709\u7684\u4e0d\u5728\u539f\u70b9\u51fa\u53d1\u3002"
+   ],
+   [
+    7.643,
+    "\u4e09\u79cd\u53d8\u5316\u5408\u5728\u4e00\u8d77\uff0c\u5c31\u662f\u4e00\u822c\u5f0f\uff1ay = A sin(\u03c9x + \u03c6)\u3002"
+   ],
+   [
+    14.453,
+    "\u8fd9\u4e00\u7ae0\uff0c\u6211\u4eec\u9010\u4e2a\u770b A\u3001\u03c9\u3001\u03c6 \u600e\u6837\u6539\u53d8\u56fe\u8c61\u3002"
+   ]
+  ]
+ },
+ "amp": {
+  "dur": 24.792,
+  "marks": {
+   "base": 2.331,
+   "big": 5.781,
+   "small": 12.214,
+   "rule": 15.586
+  },
+  "cues": [
+   [
+    0.102,
+    "\u5148\u770b A\u2014\u2014\u632f\u5e45\u3002"
+   ],
+   [
+    2.331,
+    "y = sin x \u7684\u9ad8\u5ea6\u662f \u00b11\u3002"
+   ],
+   [
+    5.781,
+    "\u4e58 2\uff0cy = 2 sin x\uff0c\u6bcf\u4e2a\u70b9\u7684\u9ad8\u5ea6\u7ffb\u500d\uff0c\u56fe\u8c61\u7eb5\u5411\u62c9\u4f38\u3002"
+   ],
+   [
+    12.214,
+    "\u4e58\u4e8c\u5206\u4e4b\u4e00\uff0c\u56fe\u8c61\u5c31\u7eb5\u5411\u538b\u7f29\u3002"
+   ],
+   [
+    15.586,
+    "A \u7ba1\u632f\u5e45\uff1ay = A sin x \u7684\u6700\u5927\u3001\u6700\u5c0f\u503c\u662f \u00b1|A|\uff0c\u503c\u57df\u662f \u2212|A| \u5230 |A|\u3002"
+   ]
+  ]
+ },
+ "freq": {
+  "dur": 29.664,
+  "marks": {
+   "base": 2.747,
+   "two": 7.135,
+   "rule": 14.362,
+   "why": 20.833
+  },
+  "cues": [
+   [
+    0.102,
+    "\u518d\u770b \u03c9\u2014\u2014\u89d2\u9891\u7387\u3002"
+   ],
+   [
+    2.747,
+    "y = sin x \u7684\u5468\u671f\u662f 2\u03c0\uff0c\u4e00\u4e2a\u6ce2\u6d6a\u3002"
+   ],
+   [
+    7.135,
+    "y = sin 2x \u7684\u5468\u671f\u53d8\u6210 \u03c0\u2014\u2014\u540c\u6837\u7684\u5bbd\u5ea6\u91cc\u653e\u4e0b\u4e24\u4e2a\u6ce2\u6d6a\uff0c\u56fe\u8c61\u6a2a\u5411\u538b\u7f29\u3002"
+   ],
+   [
+    14.362,
+    "\u4e00\u822c\u5730\uff0cy = sin \u03c9x \u7684\u6700\u5c0f\u6b63\u5468\u671f\u662f T = 2\u03c0/\u03c9\u3002"
+   ],
+   [
+    20.833,
+    "\u9053\u7406\u5f88\u7b80\u5355\uff1a\u03c9x \u8981\u51d1\u6ee1 2\u03c0 \u624d\u5b8c\u6210\u4e00\u4e2a\u5faa\u73af\uff0c\u6240\u4ee5 x \u53ea\u987b\u8d70 2\u03c0/\u03c9\u3002"
+   ]
+  ]
+ },
+ "phase": {
+  "dur": 32.952,
+  "marks": {
+   "base": 2.383,
+   "shift": 7.214,
+   "warn": 17.174,
+   "why": 22.969,
+   "name": 30.924
+  },
+  "cues": [
+   [
+    0.102,
+    "\u6700\u540e\u770b \u03c6\u2014\u2014\u76f8\u4f4d\u3002"
+   ],
+   [
+    2.383,
+    "y = sin x \u4ece x = 0 \u51fa\u53d1\u5f00\u59cb\u4e00\u4e2a\u5faa\u73af\u3002"
+   ],
+   [
+    7.214,
+    "y = sin(x + \u03c0/3) \u5462\uff1f"
+   ],
+   [
+    11.042,
+    "\u5f53 x = \u2212\u03c0/3 \u65f6\uff0c\u62ec\u53f7\u91cc\u51d1\u6210 0\u2014\u2014\u6574\u6761\u66f2\u7ebf\u5411\u5de6\u5e73\u79fb \u03c0/3\u3002"
+   ],
+   [
+    17.174,
+    "\u6ce8\u610f\uff1a\u52a0 \u03c6 \u5411\u5de6\u79fb\uff0c\u51cf \u03c6 \u5411\u53f3\u79fb\uff0c\u548c\u76f4\u89c9\u76f8\u53cd\u3002"
+   ],
+   [
+    22.969,
+    "\u56e0\u4e3a\u6b63\u5f26\u66f2\u7ebf\u603b\u8981\u5728\u62ec\u53f7\u7b49\u4e8e 0 \u65f6\u5f00\u59cb\u5faa\u73af\uff1ax + \u03c6 = 0\uff0c\u89e3\u51fa x = \u2212\u03c6\u3002"
+   ],
+   [
+    30.924,
+    "\u03c6 \u53eb\u521d\u76f8\u3002"
+   ]
+  ]
+ },
+ "order": {
+  "dur": 47.616,
+  "marks": {
+   "goal": 3.802,
+   "patha": 9.935,
+   "pathb": 19.818,
+   "why": 28.763,
+   "rule": 37.643
+  },
+  "cues": [
+   [
+    0.102,
+    "\u4e09\u79cd\u53d8\u6362\u51d1\u5728\u4e00\u8d77\uff0c\u987a\u5e8f\u5c31\u8bb2\u7a76\u4e86\u3002"
+   ],
+   [
+    3.802,
+    "\u76ee\u6807\uff1a\u628a y = sin x \u53d8\u6210 y = sin(2x + \u03c0/3)\u3002"
+   ],
+   [
+    9.935,
+    "\u8def\u7ebf\u4e00\uff1a\u5148\u5411\u5de6\u5e73\u79fb \u03c0/3\uff0c\u5f97 sin(x + \u03c0/3)\uff1b\u518d\u628a\u6a2a\u5750\u6807\u538b\u7f29\u5230\u4e00\u534a\uff0c\u5f97 sin(2x + \u03c0/3)\u3002"
+   ],
+   [
+    19.818,
+    "\u8def\u7ebf\u4e8c\uff1a\u5148\u538b\u7f29\u5230\u4e00\u534a\uff0c\u5f97 sin 2x\uff1b\u518d\u5411\u5de6\u5e73\u79fb \u03c0/6\uff0c\u5f97 sin[2(x + \u03c0/6)]\u3002"
+   ],
+   [
+    28.763,
+    "\u538b\u7f29\u4e4b\u540e x \u7684\u7cfb\u6570\u662f 2\uff0c\u5411\u5de6\u79fb t\uff0c\u62ec\u53f7\u91cc\u5b9e\u9645\u524d\u8fdb 2t\uff1b\u8981\u51d1\u51fa \u03c0/3\uff0c\u53ea\u987b\u79fb \u03c0/6\u3002"
+   ],
+   [
+    37.643,
+    "\u4fdd\u9669\u5199\u6cd5\uff1a\u628a\u7cfb\u6570\u63d0\u51fa\u6765\u2014\u2014sin(2x + \u03c0/3) = sin[2(x + \u03c0/6)]\uff0c\u5e73\u79fb\u91cf\u4e00\u773c\u770b\u7a7f\u3002"
+   ]
+  ]
+ },
+ "readgraph": {
+  "dur": 31.752,
+  "marks": {
+   "A": 3.893,
+   "T": 9.583,
+   "phi": 17.604,
+   "ans": 26.445
+  },
+  "cues": [
+   [
+    0.102,
+    "\u5012\u8fc7\u6765\u7ec3\u4e00\u9053\uff1a\u770b\u56fe\uff0c\u6c42\u89e3\u6790\u5f0f\u3002"
+   ],
+   [
+    3.893,
+    "\u5148\u770b\u632f\u5e45\uff1a\u6700\u9ad8\u70b9 2\uff0c\u6700\u4f4e\u70b9 \u22122\uff0c\u6240\u4ee5 A = 2\u3002"
+   ],
+   [
+    9.583,
+    "\u518d\u770b\u5468\u671f\uff1a\u4e24\u4e2a\u6700\u9ad8\u70b9\u76f8\u8ddd \u03c0\uff0cT = \u03c0\uff1b\u7531 2\u03c0/\u03c9 = \u03c0\uff0c\u5f97 \u03c9 = 2\u3002"
+   ],
+   [
+    17.604,
+    "\u6700\u540e\u5b9a \u03c6\uff1ax = \u03c0/6 \u5904\u662f\u6700\u9ad8\u70b9\uff0c2 \u4e58 \u03c0/6 \u52a0 \u03c6 \u7b49\u4e8e \u03c0/2\uff0c\u89e3\u5f97 \u03c6 = \u03c0/6\u3002"
+   ],
+   [
+    26.445,
+    "\u6240\u4ee5\u89e3\u6790\u5f0f\u662f y = 2 sin(2x + \u03c0/6)\u3002"
+   ]
+  ]
+ },
+ "apply": {
+  "dur": 34.272,
+  "marks": {
+   "ac": 2.682,
+   "spring": 17.839,
+   "close": 27.552
+  },
+  "cues": [
+   [
+    0.102,
+    "\u8fd9\u4e09\u4e2a\u53c2\u6570\u7528\u5728\u54ea\u91cc\uff1f"
+   ],
+   [
+    2.682,
+    "\u5bb6\u7528\u4ea4\u6d41\u7535\u7684\u7535\u538b\uff1au = 311 sin 314t \u4f0f\u2014\u2014\u632f\u5e45 311 \u4f0f\uff0c\u03c9 = 314\uff0c\u5468\u671f T = 2\u03c0/314 = 0.02 \u79d2\uff0c\u4e5f\u5c31\u662f\u6bcf\u79d2\u949f\u53d8\u5316 50 \u6b21\u3002"
+   ],
+   [
+    17.839,
+    "\u5f39\u7c27\u4e0a\u7684\u5c0f\u7403\uff1ay = 5 sin \u03c0t \u5398\u7c73\u2014\u2014\u632f\u5e45 5 \u5398\u7c73\uff0c\u5468\u671f 2 \u79d2\uff1bt = 0.5 \u79d2\u65f6\uff0c\u5c0f\u7403\u6070\u597d\u5728\u6700\u9ad8\u70b9\u3002"
+   ],
+   [
+    27.552,
+    "A\u3001\u03c9\u3001\u03c6 \u5728\u624b\uff0c\u4efb\u4f55\u5468\u671f\u73b0\u8c61\uff0c\u90fd\u80fd\u7528\u4e00\u4e2a\u89e3\u6790\u5f0f\u63cf\u8ff0\u3002"
+   ]
+  ]
+ },
+ "q1": {
+  "dur": 7.272,
+  "marks": {
+   "go": 1.667
+  },
+  "cues": [
+   [
+    0.102,
+    "\u6765\u68c0\u67e5\u4e00\u4e0b\u3002"
+   ],
+   [
+    1.667,
+    "y = 2 sin 3x \u7684\u6700\u5c0f\u6b63\u5468\u671f\u662f\u591a\u5c11\uff1f"
+   ],
+   [
+    5.69,
+    "\u9009\u4e00\u4e2a\u3002"
+   ]
+  ]
+ },
+ "final1": {
+  "dur": 12.36,
+  "marks": {
+   "go": 1.758
+  },
+  "cues": [
+   [
+    0.102,
+    "\u7ae0\u672b\u7ec3\u4e60\u3002"
+   ],
+   [
+    1.758,
+    "\u7b2c\u4e00\u9898\u586b\u4e00\u586b\uff1ay = sin(x/2) \u7684\u5468\u671f\u662f\u51e0\u4e2a \u03c0\u3002"
+   ],
+   [
+    7.552,
+    "\u7b2c\u4e8c\u9898\u9009\u4e00\u9009\uff1a\u5148\u538b\u7f29\u518d\u5e73\u79fb\uff0c\u5230\u5e95\u79fb\u591a\u5c11\u3002"
+   ]
+  ]
+ },
+ "finish": {
+  "dur": 17.928,
+  "marks": {},
+  "cues": [
+   [
+    0.102,
+    "\u7b2c\u4e09\u7ae0\u5c31\u5230\u8fd9\u91cc\u3002"
+   ],
+   [
+    1.979,
+    "\u4f60\u77e5\u9053 A\u3001\u03c9\u3001\u03c6 \u5404\u81ea\u600e\u6837\u6539\u53d8\u56fe\u8c61\uff0c\u4f1a\u4ece\u56fe\u8c61\u8bfb\u51fa\u89e3\u6790\u5f0f\uff0c\u4e5f\u4e0d\u4f1a\u88ab\u5e73\u79fb\u7684\u987a\u5e8f\u7ed5\u6655\u3002"
+   ],
+   [
+    11.771,
+    "\u4e09\u89d2\u51fd\u6570\u4e0d\u518d\u53ea\u662f\u76f4\u89d2\u4e09\u89d2\u5f62\u91cc\u7684\u6bd4\u503c\u2014\u2014\u5b83\u662f\u8d2f\u7a7f\u6574\u4e2a\u4e16\u754c\u7684\u6ce2\u3002"
+   ]
+  ]
+ }
+};

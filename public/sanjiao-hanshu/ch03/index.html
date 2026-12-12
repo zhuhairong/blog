@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第三章 · 正弦型函数 y = A sin(ωx + φ)</title>
+<link rel="stylesheet" href="../lib/engine.css">
+<link rel="expect" href="#bar" blocking="render"><!-- hold the first frame until the player exists, so the page transition can run -->
+</head>
+<body>
+<script src="../lib/engine.js"></script>
+<script src="../lib/math.js"></script>
+<script src="audio/zh/timings.js"></script>
+<script>
+/* ------------------------------------------------------------------ *
+ *  第三章 · 正弦型函数 y = A sin(ωx + φ)                                *
+ *  线索：现实中的波 -> A 振幅 -> ω 角频率 -> φ 相位                     *
+ *        -> 变换顺序 -> 看图求解析式 -> 应用 -> 检测 -> 练习 -> 结束    *
+ *  配色：sin 系曲线 = COL.nat，变换后高亮 = COL.task（沿用第一、二章）   *
+ * ------------------------------------------------------------------ */
+
+const CHAPTER = { number: 3, title: 'y = A sin(ωx + φ) 的图象与变换', minutes: 4, language: 'zh' };
+
+const CS = COL.nat;    // sin 系
+const CC = COL.whole;  // 对比色
+const CT = COL.int;    // φ 强调色
+
+/* ---------- 小工具（沿用第二章） ---------- */
+
+// 带底板的公式贴片（居中于 x,y 基线）
+const chipG = (p, parts, x, y, color, size = 34) => {
+  const g = G(p, { x, y, o: 0, s: .6 });
+  const w = mathW(parts, size) + 44;
+  g.append(mk('rect', { x: -w / 2, y: -size - 14, width: w, height: size + 36, rx: 14,
+                        fill: color, 'fill-opacity': .12, stroke: color, 'stroke-width': 1.5 }));
+  M(g, parts, { x: 0, y: 0, size, anchor: 'middle' });
+  return g;
+};
+
+// 独立公式：G 定位 + M 渲染（mathW 可测宽）
+const formula = (p, parts, x, y, size, color, t0) => {
+  const g = G(p, { x, y, o: 0 });
+  M(g, parts, { x: 0, y: 0, size, anchor: 'middle' });
+  g.setAttribute('fill', color || COL.chalk);
+  pop(g, t0);
+  return g;
+};
+
+// 函数图象坐标系：X(a)=X0+a·xu（a 为弧度），Y(s)=y0−s·yu；虚线 ±1；自定义刻度
+const mkAxes = (p, c) => {
+  const { X0, y0, xu = 125, yu = 160, a0 = -.35, a1 = 2 * Math.PI + .35 } = c;
+  const X = a => X0 + a * xu, Y = s => y0 - s * yu;
+  const g = G(p, { o: 0 });
+  g.append(mk('path', { d: `M${X(a0)} ${y0}H${X(a1)}`, stroke: COL.dim, 'stroke-width': 3, fill: 'none' }));
+  g.append(mk('path', { d: `M${X(a1) - 12} ${y0 - 8}L${X(a1) + 4} ${y0}L${X(a1) - 12} ${y0 + 8}Z`, fill: COL.dim }));
+  const yTop = Y(1.35), yBot = Y(-1.35);
+  g.append(mk('path', { d: `M${X(0)} ${yBot}V${yTop}`, stroke: COL.dim, 'stroke-width': 3, fill: 'none' }));
+  g.append(mk('path', { d: `M${X(0) - 8} ${yTop + 12}L${X(0)} ${yTop - 4}L${X(0) + 8} ${yTop + 12}Z`, fill: COL.dim }));
+  if (c.ylines !== false) {
+    [1, -1].forEach(s => g.append(mk('path', { d: `M${X(a0)} ${Y(s)}H${X(a1)}`, stroke: COL.dim, 'stroke-width': 1.5, 'stroke-dasharray': '4 6', 'stroke-opacity': .4, fill: 'none' })));
+    T(g, '1', { x: X(0) - 12, y: Y(1) + 8, size: 24, fill: COL.dim, anchor: 'end' });
+    T(g, '−1', { x: X(0) - 12, y: Y(-1) + 8, size: 24, fill: COL.dim, anchor: 'end' });
+  }
+  (c.xticks || []).forEach(([a, lab]) => {
+    g.append(mk('path', { d: `M${X(a)} ${y0 - 6}V${y0 + 6}`, stroke: COL.dim, 'stroke-width': 2.5, fill: 'none' }));
+    T(g, lab, { x: X(a), y: y0 + 34, size: 24, fill: COL.dim, anchor: 'middle' });
+  });
+  T(g, 'O', { x: X(0) - 14, y: y0 + 30, size: 24, fill: COL.dim, anchor: 'end' });
+  tw(g, { o: 1 }, .15, .5);
+  return { g, X, Y };
+};
+
+// 额外的水平虚线（±2 等），画在坐标系组里
+const yDash = (ax, a0, a1, s, lab, color) => {
+  ax.g.append(mk('path', { d: `M${ax.X(a0)} ${ax.Y(s)}H${ax.X(a1)}`, stroke: color || COL.dim, 'stroke-width': 1.5, 'stroke-dasharray': '4 6', 'stroke-opacity': .45, fill: 'none' }));
+  if (lab) T(ax.g, lab, { x: ax.X(a0) - 8, y: ax.Y(s) + 8, size: 24, fill: color || COL.dim, anchor: 'end' });
+};
+
+// 采样函数 f 生成路径 d 字符串
+const curveD = (f, a0, a1, X, Y, n = 96) => {
+  let d = '';
+  for (let i = 0; i <= n; i++) {
+    const a = a0 + (a1 - a0) * i / n;
+    d += (i ? 'L' : 'M') + X(a).toFixed(1) + ' ' + Y(f(a)).toFixed(1);
+  }
+  return d;
+};
+
+// 画一段曲线：t0 为时间/标记时带描边动画；t0 为 null 时先隐藏（o:0），由调用方自行淡入
+const curveEl = (p, f, a0, a1, ax, color, t0, dur = 1.2, op = 1, width = 5) => {
+  const e = path(p, curveD(f, a0, a1, ax.X, ax.Y),
+    { stroke: color, 'stroke-width': width, fill: 'none', 'stroke-linecap': 'round', 'stroke-opacity': op },
+    t0 === null ? { o: 0 } : { d: 0 });
+  if (t0 !== null) draw(e, t0, dur);
+  return e;
+};
+
+// 简化波形：x0..x1 上画 cyc 个周期、振幅 amp、初相 ph 的波（用于小插图）
+const waveD = (x0, x1, cy, amp, cyc, ph = 0, n = 90) => {
+  let d = '';
+  for (let i = 0; i <= n; i++) {
+    const x = x0 + (x1 - x0) * i / n;
+    const y = cy - amp * Math.sin(ph + cyc * 2 * PI * i / n);
+    d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+  }
+  return d;
+};
+
+// 函数图上的关键点
+const dotAt = (p, X, Y, a, s, color, t0, r = 9) => {
+  const g = G(p, { o: 0 });
+  g.append(mk('circle', { cx: X(a), cy: Y(s), r, fill: color, stroke: COL.board, 'stroke-width': 2 }));
+  tw(g, { o: 1 }, t0, .35);
+  return g;
+};
+
+// 水平箭头（可带标签；xb < xa 时箭头朝左）
+const arrowLR = (p, xa, xb, y, color, t0, label) => {
+  const g = G(p, { o: 0 });
+  const head = xb < xa ? -1 : 1;
+  g.append(mk('path', { d: `M${xa} ${y}H${xb}`, stroke: color, 'stroke-width': 3, fill: 'none' }));
+  g.append(mk('path', { d: `M${xb + 12 * head} ${y - 7}L${xb} ${y}L${xb + 12 * head} ${y + 7}`, stroke: color, 'stroke-width': 3, fill: 'none' }));
+  if (label) T(g, label, { x: (xa + xb) / 2, y: y - 14, size: 26, fill: color, anchor: 'middle' });
+  tw(g, { o: 1 }, t0, .4);
+  return g;
+};
+
+// 步骤盒（圆角底板 + 居中公式），用于变换路线
+const stepBox = (p, cx, cy, w, parts, color, t0, size = 28) => {
+  const g = G(p, { x: cx, y: cy, o: 0, s: .8 });
+  g.append(mk('rect', { x: -w / 2, y: -size - 16, width: w, height: size + 40, rx: 12,
+                        fill: color, 'fill-opacity': .1, stroke: color, 'stroke-width': 1.5 }));
+  M(g, parts, { x: 0, y: 0, size, anchor: 'middle' });
+  tw(g, { o: 1, s: 1 }, t0, .45, back);
+  return g;
+};
+
+// 竖直箭头（步骤之间），右侧带说明文字
+const stepArrow = (p, cx, y1, y2, label, color, t0) => {
+  const g = G(p, { o: 0 });
+  g.append(mk('path', { d: `M${cx} ${y1}V${y2 - 10}`, stroke: color, 'stroke-width': 3, fill: 'none' }));
+  g.append(mk('path', { d: `M${cx - 7} ${y2 - 14}L${cx} ${y2}L${cx + 7} ${y2 - 14}Z`, fill: color }));
+  T(g, label, { x: cx + 18, y: (y1 + y2) / 2 + 8, size: 24, fill: color, anchor: 'start' });
+  tw(g, { o: 1 }, t0, .4);
+  return g;
+};
+
+const PI = Math.PI;
+const XT = [[0, '0'], [PI / 2, 'π/2'], [PI, 'π'], [3 * PI / 2, '3π/2'], [2 * PI, '2π']];
+
+/* ---------- 节拍 ---------- */
+
+const BEATS = [
+
+// 1. 引入：现实里的波，三种变化 ------------------------------------------------
+['intro', '正弦型函数', (m, D) => {
+  const g = S.title = G(scene, { o: 0, y: 26 });
+  T(g, '第三章 · 三角函数', { x: 800, y: 286, size: 30, fill: COL.dim, anchor: 'middle' });
+  T(g, 'y = A sin(ωx + φ) 的图象与变换', { x: 800, y: 392, size: 56, weight: 600, anchor: 'middle' });
+  tw(g, { o: 1, y: 0 }, .2, 1.1, out);
+
+  // 三块小插图：个子高 / 摆得快 / 不在原点出发
+  const panels = [
+    { cx: 340, d: waveD(200, 480, 560, 44, 1), color: CS, mark: 'amp', label: '个子高 —— 振幅 A' },
+    { cx: 800, d: waveD(650, 950, 560, 26, 2.5), color: CC, mark: 'freq', label: '摆得快 —— 角频率 ω' },
+    { cx: 1260, d: waveD(1110, 1410, 560, 26, 1, PI / 2), color: CT, mark: 'phase', label: '不在原点出发 —— 相位 φ' },
+  ];
+  const extras = [];
+  panels.forEach(({ cx, d, color, mark, label }) => {
+    const pg = G(scene, { o: 0 });
+    pg.append(mk('rect', { x: cx - 170, y: 495, width: 340, height: 130, rx: 14,
+                           fill: COL.dim, 'fill-opacity': .05, stroke: COL.dim, 'stroke-opacity': .35 }));
+    const c = path(pg, d, { stroke: color, 'stroke-width': 4, fill: 'none', 'stroke-linecap': 'round' }, { d: 0 });
+    tw(pg, { o: 1 }, m(mark), .3);
+    draw(c, m(mark), .7);
+    const t = T(scene, label, { x: cx, y: 664, size: 26, fill: color, anchor: 'middle', o: 0 });
+    pop(t, m(mark, .35));
+    extras.push(pg, t);
+  });
+
+  // 一般式 + 三个参数的名字
+  extras.push(formula(scene, ['y = A sin(ωx + φ)'], 800, 748, 46, COL.chalk, m('gen')));
+  [['A —— 振幅', 560, CS], ['ω —— 角频率', 800, CC], ['φ —— 相位', 1040, CT]].forEach(([s, x, color], i) => {
+    const t = T(scene, s, { x, y: 806, size: 26, fill: color, anchor: 'middle', o: 0 });
+    pop(t, m('gen', .6 + i * .3));
+    extras.push(t);
+  });
+
+  const plan = T(scene, '逐个看 A、ω、φ 怎样改变图象', { x: 800, y: 866, size: 28, fill: COL.task, anchor: 'middle', o: 0 });
+  pop(plan, m('plan'));
+  extras.push(plan);
+
+  // intro 挂在 scene 上、不随 panel() 自动回收 —— 拍末淡出（同第一章）
+  [g, ...extras].forEach(e => hide(e, D - .8, .7));
+}],
+
+// 2. A —— 振幅：纵向拉伸与压缩 -------------------------------------------------
+['amp', '振幅 A', (m) => {
+  const p = panel(0);
+  header(p, 'A —— 振幅：纵向拉伸与压缩', 0);
+
+  const ax = mkAxes(p, { X0: 430, y0: 470, xu: 150, yu: 100, xticks: XT });
+  yDash(ax, -.35, 2 * PI + .35, 2, '2');
+  yDash(ax, -.35, 2 * PI + .35, -2, '−2');
+
+  // 基准：y = sin x
+  curveEl(p, Math.sin, 0, 2 * PI, ax, CS, m('base'), 1.0, .8, 3);
+  const lb = T(p, 'y = sin x', { x: ax.X(PI / 2) + 14, y: ax.Y(1) - 12, size: 26, fill: CS, anchor: 'start', o: 0 });
+  pop(lb, m('base', .8));
+
+  // 乘 2：纵向拉伸
+  curveEl(p, x => 2 * Math.sin(x), 0, 2 * PI, ax, COL.task, m('big'), 1.2, 1, 6);
+  dotAt(p, ax.X, ax.Y, PI / 2, 2, COL.task, m('big', .9), 9);
+  const lb2 = T(p, 'y = 2 sin x', { x: ax.X(PI / 2) + 14, y: ax.Y(2) - 12, size: 26, fill: COL.task, anchor: 'start', o: 0 });
+  pop(lb2, m('big', 1.2));
+
+  // 乘 ½：纵向压缩
+  curveEl(p, x => .5 * Math.sin(x), 0, 2 * PI, ax, COL.good, m('small'), 1.0, 1, 5);
+  dotAt(p, ax.X, ax.Y, PI / 2, .5, COL.good, m('small', .9), 8);
+  const lb3 = T(p, 'y = ½ sin x', { x: ax.X(3 * PI / 2) + 14, y: ax.Y(-.5) - 12, size: 26, fill: COL.good, anchor: 'start', o: 0 });
+  pop(lb3, m('small', 1.2));
+
+  const rule = chipG(p, ['y = A sin x：最值 ±|A|，值域 −|A| ≤ y ≤ |A|'], 800, 838, COL.task, 30);
+  tw(rule, { o: 1, s: 1 }, m('rule'), .5, back);
+}],
+
+// 3. ω —— 角频率：横向压缩 ------------------------------------------------------
+['freq', '角频率 ω', (m) => {
+  const p = panel(0);
+  header(p, 'ω —— 角频率：横向压缩', 0);
+
+  const ax = mkAxes(p, { X0: 300, y0: 440, xu: 150, yu: 140, xticks: XT });
+
+  // 基准：一个波浪
+  curveEl(p, Math.sin, 0, 2 * PI, ax, CS, m('base'), 1.0, 1, 5);
+  arrowLR(p, ax.X(0), ax.X(2 * PI), 640, CS, m('base', 1.6), 'T = 2π · 一个波浪');
+
+  // sin 2x：两个波浪
+  curveEl(p, x => Math.sin(2 * x), 0, 2 * PI, ax, COL.task, m('two'), 1.2, 1, 5);
+  arrowLR(p, ax.X(0), ax.X(PI), 700, COL.task, m('two', 1.4), 'T = π · 两个波浪（横向压缩到一半）');
+
+  const rule = chipG(p, ['y = sin ωx 的最小正周期 T = 2π/ω'], 800, 800, COL.task, 30);
+  tw(rule, { o: 1, s: 1 }, m('rule'), .5, back);
+  const why = T(p, 'ωx 要凑满 2π 才完成一个循环，所以 x 只须走 2π/ω', { x: 800, y: 858, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
+  pop(why, m('why'));
+}],
+
+// 4. φ —— 相位：左右平移 --------------------------------------------------------
+['phase', '相位 φ', (m) => {
+  const p = panel(0);
+  header(p, 'φ —— 相位：左右平移', 0);
+
+  const ax = mkAxes(p, { X0: 640, y0: 460, xu: 110, yu: 140, a0: -PI - .3, a1: 2 * PI + .3,
+    xticks: [[-PI, '−π'], [-PI / 3, '−π/3'], [0, '0'], [PI, 'π'], [2 * PI, '2π']] });
+
+  // 基准：从 x = 0 出发
+  curveEl(p, Math.sin, -PI, 2 * PI, ax, CS, m('base'), 1.2, .75, 3);
+  dotAt(p, ax.X, ax.Y, 0, 0, CS, m('base', 1.4), 8);
+  const t0 = T(p, '循环从 x = 0 开始', { x: ax.X(0) + 18, y: ax.Y(0) - 18, size: 24, fill: COL.dim, anchor: 'start', o: 0 });
+  pop(t0, m('base', 1.8));
+
+  // 平移：sin(x + π/3)
+  curveEl(p, x => Math.sin(x + PI / 3), -PI, 2 * PI, ax, COL.task, m('shift'), 1.4, 1, 6);
+  dotAt(p, ax.X, ax.Y, -PI / 3, 0, COL.task, m('shift', 1.0), 9);
+  arrowLR(p, ax.X(0), ax.X(-PI / 3), ax.Y(0) - 70, COL.task, m('shift', 1.6), '向左平移 π/3');
+  const t1 = T(p, 'y = sin(x + π/3)', { x: ax.X(PI / 6) + 16, y: ax.Y(1) - 14, size: 26, fill: COL.task, anchor: 'start', o: 0 });
+  pop(t1, m('shift', 2.4));
+
+  const warn = chipG(p, ['加 φ 向左移 · 减 φ 向右移 —— 和直觉相反'], 800, 800, COL.bad, 28);
+  tw(warn, { o: 1, s: 1 }, m('warn'), .5, back);
+  const why = T(p, '曲线在括号 = 0 时开始循环：x + φ = 0，解出 x = −φ', { x: 800, y: 856, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
+  pop(why, m('why'));
+
+  const nm = chipG(p, ['φ —— 初相'], 1300, 280, CT, 30);
+  tw(nm, { o: 1, s: 1 }, m('name'), .5, back);
+}],
+
+// 5. 变换顺序：两条路线殊途同归 --------------------------------------------------
+['order', '变换顺序', (m) => {
+  const p = panel(0);
+  header(p, '凑在一起：顺序有讲究', 0);
+
+  const goal = T(p, '目标：把 y = sin x 变成 y = sin(2x + π/3)', { x: 800, y: 256, size: 32, fill: COL.chalk, anchor: 'middle', o: 0 });
+  pop(goal, m('goal'));
+
+  // 路线一：先平移，再压缩
+  const ta = T(p, '路线一：先平移，再压缩', { x: 430, y: 336, size: 28, fill: CS, anchor: 'middle', o: 0 });
+  pop(ta, m('patha'));
+  stepBox(p, 430, 420, 340, ['y = sin x'], CS, m('patha', .3));
+  stepArrow(p, 430, 452, 512, '向左平移 π/3', CS, m('patha', 2.2));
+  stepBox(p, 430, 560, 340, ['y = sin(x + π/3)'], CS, m('patha', 3.6));
+  stepArrow(p, 430, 592, 652, '横坐标压缩到 ½', CS, m('patha', 5.4));
+  stepBox(p, 430, 700, 340, ['y = sin(2x + π/3)'], COL.task, m('patha', 6.8));
+
+  // 路线二：先压缩，再平移
+  const tb = T(p, '路线二：先压缩，再平移', { x: 1170, y: 336, size: 28, fill: CC, anchor: 'middle', o: 0 });
+  pop(tb, m('pathb'));
+  stepBox(p, 1170, 420, 340, ['y = sin x'], CC, m('pathb', .3));
+  stepArrow(p, 1170, 452, 512, '横坐标压缩到 ½', CC, m('pathb', 2.0));
+  stepBox(p, 1170, 560, 340, ['y = sin 2x'], CC, m('pathb', 3.2));
+  stepArrow(p, 1170, 592, 652, '向左平移 π/6', CC, m('pathb', 5.2));
+  stepBox(p, 1170, 700, 340, ['y = sin[2(x + π/6)]'], COL.task, m('pathb', 6.4));
+
+  const why = T(p, '压缩后 x 的系数是 2：向左移 t，括号里实际前进 2t —— 要凑出 π/3，只须移 π/6',
+    { x: 800, y: 800, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
+  pop(why, m('why'));
+
+  const rule = chipG(p, ['保险写法：把系数提出来 —— sin(2x + π/3) = sin[2(x + π/6)]'], 800, 862, COL.task, 28);
+  tw(rule, { o: 1, s: 1 }, m('rule'), .5, back);
+}],
+
+// 6. 看图求解析式 ---------------------------------------------------------------
+['readgraph', '看图求解析式', (m) => {
+  const p = panel(0);
+  header(p, '倒过来：看图求解析式', 0);
+
+  const ax = mkAxes(p, { X0: 200, y0: 480, xu: 110, yu: 125, ylines: false,
+    xticks: [[PI / 6, 'π/6'], [PI / 2, 'π/2'], [PI, 'π'], [7 * PI / 6, '7π/6'], [2 * PI, '2π']] });
+  yDash(ax, -.35, 2 * PI + .35, 2, '2');
+  yDash(ax, -.35, 2 * PI + .35, -2, '−2');
+
+  // 题目曲线：y = 2 sin(2x + π/6)（旁白第一句就画出来）
+  curveEl(p, x => 2 * Math.sin(2 * x + PI / 6), 0, 2 * PI, ax, CS, .3, 1.6);
+
+  // A：最高点 2，最低点 −2
+  dotAt(p, ax.X, ax.Y, PI / 6, 2, COL.task, m('A', .2), 9);
+  dotAt(p, ax.X, ax.Y, 2 * PI / 3, -2, COL.task, m('A', .8), 9);
+  const cA = chipG(p, ['最高 2 · 最低 −2 → A = 2'], 1240, 330, CS, 26);
+  tw(cA, { o: 1, s: 1 }, m('A', 1.4), .5, back);
+
+  // T：两个最高点相距 π
+  dotAt(p, ax.X, ax.Y, 7 * PI / 6, 2, COL.task, m('T', .2), 9);
+  ax.g.append(mk('path', { d: `M${ax.X(PI / 6)} ${ax.Y(2) - 6}V208`, stroke: COL.dim, 'stroke-width': 1.5, 'stroke-dasharray': '4 6', 'stroke-opacity': .5, fill: 'none' }));
+  ax.g.append(mk('path', { d: `M${ax.X(7 * PI / 6)} ${ax.Y(2) - 6}V208`, stroke: COL.dim, 'stroke-width': 1.5, 'stroke-dasharray': '4 6', 'stroke-opacity': .5, fill: 'none' }));
+  arrowLR(p, ax.X(PI / 6), ax.X(7 * PI / 6), 208, COL.task, m('T', .8), 'T = π');
+  const cT = chipG(p, ['两最高点相距 π → T = π → ω = 2'], 1240, 430, CC, 26);
+  tw(cT, { o: 1, s: 1 }, m('T', 2.2), .5, back);
+
+  // φ：最高点横坐标代入
+  ax.g.append(mk('path', { d: `M${ax.X(PI / 6)} ${ax.Y(2)}V${ax.Y(0)}`, stroke: CT, 'stroke-width': 1.5, 'stroke-dasharray': '4 6', 'stroke-opacity': .6, fill: 'none' }));
+  const cP = chipG(p, ['最高点 x = π/6：φ = π/2 − 2·π/6 = π/6'], 1240, 530, CT, 24);
+  tw(cP, { o: 1, s: 1 }, m('phi', .6), .5, back);
+
+  // 答案
+  formula(p, ['y = 2 sin(2x + π/6)'], 800, 852, 44, COL.task, m('ans'));
+}],
+
+// 7. 应用：交流电与弹簧 ----------------------------------------------------------
+['apply', '用在哪儿', (m) => {
+  const p = panel(0);
+  header(p, '三个参数用在哪儿？', 0);
+
+  // 左卡：交流电压
+  const cardL = G(p, { o: 0 });
+  cardL.append(mk('rect', { x: 170, y: 230, width: 590, height: 530, rx: 18,
+                            fill: COL.dim, 'fill-opacity': .04, stroke: COL.dim, 'stroke-opacity': .3 }));
+  tw(cardL, { o: 1 }, m('ac', -.2), .4);
+  const ta = T(p, '交流电压', { x: 465, y: 296, size: 30, fill: CS, anchor: 'middle', o: 0 });
+  pop(ta, m('ac'));
+  formula(p, ['u = 311 sin 314t （伏）'], 465, 366, 30, COL.chalk, m('ac', .5));
+  const wa = path(p, waveD(220, 710, 480, 60, 2), { stroke: COL.task, 'stroke-width': 4, fill: 'none', 'stroke-linecap': 'round' }, { d: 0 });
+  draw(wa, m('ac', 1.0), 1.4);
+  const a1 = T(p, '振幅 311 伏 · ω = 314', { x: 465, y: 606, size: 25, fill: COL.dim, anchor: 'middle', o: 0 });
+  pop(a1, m('ac', 2.6));
+  const a2 = T(p, 'T = 2π/314 = 0.02 秒', { x: 465, y: 656, size: 25, fill: COL.dim, anchor: 'middle', o: 0 });
+  pop(a2, m('ac', 3.4));
+  const a3 = T(p, '也就是每秒钟变化 50 次', { x: 465, y: 706, size: 25, fill: COL.task, anchor: 'middle', o: 0 });
+  pop(a3, m('ac', 4.2));
+
+  // 右卡：弹簧上的小球
+  const cardR = G(p, { o: 0 });
+  cardR.append(mk('rect', { x: 840, y: 230, width: 590, height: 530, rx: 18,
+                            fill: COL.dim, 'fill-opacity': .04, stroke: COL.dim, 'stroke-opacity': .3 }));
+  tw(cardR, { o: 1 }, m('spring', -.2), .4);
+  const tb = T(p, '弹簧上的小球', { x: 1135, y: 296, size: 30, fill: CC, anchor: 'middle', o: 0 });
+  pop(tb, m('spring'));
+  formula(p, ['y = 5 sin πt （厘米）'], 1135, 366, 30, COL.chalk, m('spring', .5));
+  const wb = path(p, waveD(890, 1380, 480, 60, 1), { stroke: CC, 'stroke-width': 4, fill: 'none', 'stroke-linecap': 'round' }, { d: 0 });
+  draw(wb, m('spring', 1.0), 1.4);
+  // t = 0.5 秒恰在最高点：x = 890 + 490·(0.5/2) = 1012.5，y = 420
+  const dt = G(p, { o: 0 });
+  dt.append(mk('circle', { cx: 1012.5, cy: 420, r: 9, fill: COL.task, stroke: COL.board, 'stroke-width': 2 }));
+  dt.append(mk('path', { d: 'M1012.5 434V480', stroke: COL.task, 'stroke-width': 1.5, 'stroke-dasharray': '4 6' }));
+  tw(dt, { o: 1 }, m('spring', 2.6), .4);
+  const b1 = T(p, 't = 0.5 秒 → 最高点', { x: 1012.5, y: 396, size: 24, fill: COL.task, anchor: 'middle', o: 0 });
+  pop(b1, m('spring', 3.0));
+  const b2 = T(p, '振幅 5 厘米 · 周期 T = 2 秒', { x: 1135, y: 606, size: 25, fill: COL.dim, anchor: 'middle', o: 0 });
+  pop(b2, m('spring', 4.4));
+  const b3 = T(p, '来回摆动一次，恰好用 2 秒', { x: 1135, y: 656, size: 25, fill: COL.dim, anchor: 'middle', o: 0 });
+  pop(b3, m('spring', 5.2));
+
+  const close = T(p, 'A、ω、φ 在手 —— 任何周期现象，都能用一个解析式描述', { x: 800, y: 830, size: 30, fill: COL.task, anchor: 'middle', o: 0 });
+  pop(close, m('close'));
+}],
+
+// 8. 随堂检测 --------------------------------------------------------------------
+['q1', '随堂检测', (m) => {
+  const p = panel(0);
+  header(p, '随堂检测', 0);
+  formula(p, ['y = 2 sin 3x'], 800, 400, 52, COL.chalk, m('go', .1));
+  const t = T(p, '最小正周期 T = ？', { x: 800, y: 480, size: 30, fill: COL.dim, anchor: 'middle', o: 0 });
+  pop(t, m('go', .5));
+}, {
+  ask: done => quiz(BAND, [{
+    id: 'c-period3',
+    prompt: ['y = 2 sin 3x 的最小正周期是'],
+    build: choice([['2π'], ['π/3'], ['2π/3'], ['3π']], 2,
+      'T = 2π/ω = 2π/3，选 2π/3。',
+      ['这是 sin x 的周期 —— 系数 3 会把周期缩短。',
+       '这是 π ÷ 3 —— 公式是 T = 2π/ω，2π 不能丢。',
+       null,
+       '乘 3 是把图象横向压缩，周期只会变短。'])
+  }], done)
+}],
+
+// 9. 章末练习 --------------------------------------------------------------------
+['final1', '章末练习', () => {
+  panel(0);
+}, {
+  ask: done => quiz(SCREEN, [
+    { id: 'p-period-half', prompt: ['y = sin(x/2) 的周期是几个 π？填一填。'],
+      build: blanks([{
+        parts: ['T = ', { box: '4' }, ' π'],
+        hint: 'ω = 1/2，T = 2π ÷ ω。',
+        why: 'T = 2π ÷ ½ = 4π，所以填 4。' }]) },
+    { id: 'p-shift', prompt: ['把 y = sin 2x 变成 y = sin(2x + π/3)，需向左平移'],
+      build: choice([['π/3'], ['π/6'], ['π/12'], ['2π/3']], 1,
+        'sin 2x 向左移 π/6：sin[2(x + π/6)] = sin(2x + π/3)。',
+        ['这是"先平移再压缩"的移法 —— 先压缩之后，平移量要除以 ω。',
+         null,
+         '多除了一次 2 —— 括号里前进 2t，t = π/6 就凑出 π/3。',
+         '乘上了 ω —— 应该是除以 ω。']) },
+  ], done, '章末练习')
+}],
+
+// 10. 结束 ------------------------------------------------------------------------
+['finish', '完成', () => {
+  panel(0);
+}, { ask: finishCard }],
+
+];
+
+boot();
+</script>
+
+<script>
+// blog 集成：悬浮「返回站点主页」胶囊。ch03 页面骨架由引擎构建，这里只追加一个链接。
+(function () {
+  function add() {
+    if (document.getElementById('pmBack')) return;
+    var a = document.createElement('a');
+    a.id = 'pmBack';
+    a.href = '../../';
+    a.textContent = '← 返回站点主页';
+    a.title = '返回站点主页';
+    a.setAttribute('style', 'position:fixed;top:10px;left:12px;z-index:9999;padding:6px 12px;'
+      + 'border-radius:999px;background:rgba(22,33,29,.82);color:#e8e3d5;'
+      + 'font:500 13px/1.4 system-ui,sans-serif;text-decoration:none');
+    document.body.appendChild(a);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add);
+  else add();
+})();
+</script>
+</body>
+</html>

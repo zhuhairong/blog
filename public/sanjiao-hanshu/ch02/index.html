@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第二章 · 正弦函数 余弦函数的图象与性质</title>
+<link rel="stylesheet" href="../lib/engine.css">
+<link rel="expect" href="#bar" blocking="render"><!-- hold the first frame until the player exists, so the page transition can run -->
+</head>
+<body>
+<script src="../lib/engine.js"></script>
+<script src="../lib/math.js"></script>
+<script src="audio/zh/timings.js"></script>
+<script>
+/* ------------------------------------------------------------------ *
+ *  第二章 · 正弦函数 余弦函数的图象与性质                                  *
+ *  线索：周期现象 -> 五点法画 sin -> 余弦曲线（平移 π/2）-> 读性质       *
+ *        -> 奇偶对称 -> 单调与最值 -> 周期 -> 检测 -> 练习 -> 结束       *
+ *  配约：sin = COL.nat，cos = COL.whole（沿用第一章）                     *
+ * ------------------------------------------------------------------ */
+
+const CHAPTER = { number: 2, title: '正弦余弦的图象与性质', minutes: 4, language: 'zh', next: '../ch03/' };
+
+const CS = COL.nat;    // sin
+const CC = COL.whole;  // cos
+const CT = COL.int;    // tan
+
+/* ---------- 小工具 ---------- */
+
+// 带底板的公式贴片（居中于 x,y 基线）—— 沿用第一章的 chipG
+const chipG = (p, parts, x, y, color, size = 34) => {
+  const g = G(p, { x, y, o: 0, s: .6 });
+  const w = mathW(parts, size) + 44;
+  g.append(mk('rect', { x: -w / 2, y: -size - 14, width: w, height: size + 36, rx: 14,
+                        fill: color, 'fill-opacity': .12, stroke: color, 'stroke-width': 1.5 }));
+  M(g, parts, { x: 0, y: 0, size, anchor: 'middle' });
+  return g;
+};
+
+// 函数图象坐标系：X(a)=X0+a·xu（a 为弧度），Y(s)=y0−s·yu；虚线 ±1；自定义刻度
+const mkAxes = (p, c) => {
+  const { X0, y0, xu = 125, yu = 160, a0 = -.35, a1 = 2 * Math.PI + .35 } = c;
+  const X = a => X0 + a * xu, Y = s => y0 - s * yu;
+  const g = G(p, { o: 0 });
+  g.append(mk('path', { d: `M${X(a0)} ${y0}H${X(a1)}`, stroke: COL.dim, 'stroke-width': 3, fill: 'none' }));
+  g.append(mk('path', { d: `M${X(a1) - 12} ${y0 - 8}L${X(a1) + 4} ${y0}L${X(a1) - 12} ${y0 + 8}Z`, fill: COL.dim }));
+  const yTop = Y(1.35), yBot = Y(-1.35);
+  g.append(mk('path', { d: `M${X(0)} ${yBot}V${yTop}`, stroke: COL.dim, 'stroke-width': 3, fill: 'none' }));
+  g.append(mk('path', { d: `M${X(0) - 8} ${yTop + 12}L${X(0)} ${yTop - 4}L${X(0) + 8} ${yTop + 12}Z`, fill: COL.dim }));
+  if (c.ylines !== false) {
+    [1, -1].forEach(s => g.append(mk('path', { d: `M${X(a0)} ${Y(s)}H${X(a1)}`, stroke: COL.dim, 'stroke-width': 1.5, 'stroke-dasharray': '4 6', 'stroke-opacity': .4, fill: 'none' })));
+    T(g, '1', { x: X(0) - 12, y: Y(1) + 8, size: 24, fill: COL.dim, anchor: 'end' });
+    T(g, '−1', { x: X(0) - 12, y: Y(-1) + 8, size: 24, fill: COL.dim, anchor: 'end' });
+  }
+  (c.xticks || []).forEach(([a, lab]) => {
+    g.append(mk('path', { d: `M${X(a)} ${y0 - 6}V${y0 + 6}`, stroke: COL.dim, 'stroke-width': 2.5, fill: 'none' }));
+    T(g, lab, { x: X(a), y: y0 + 34, size: 24, fill: COL.dim, anchor: 'middle' });
+  });
+  T(g, 'O', { x: X(0) - 14, y: y0 + 30, size: 24, fill: COL.dim, anchor: 'end' });
+  tw(g, { o: 1 }, .15, .5);
+  return { g, X, Y };
+};
+
+// 采样函数 f 生成路径 d 字符串
+const curveD = (f, a0, a1, X, Y, n = 96) => {
+  let d = '';
+  for (let i = 0; i <= n; i++) {
+    const a = a0 + (a1 - a0) * i / n;
+    d += (i ? 'L' : 'M') + X(a).toFixed(1) + ' ' + Y(f(a)).toFixed(1);
+  }
+  return d;
+};
+
+// 画一段曲线；t0 给出时带描边动画，否则直接淡入
+const curveEl = (p, f, a0, a1, ax, color, t0, dur = 1.2, op = 1, width = 5) => {
+  const e = path(p, curveD(f, a0, a1, ax.X, ax.Y),
+    { stroke: color, 'stroke-width': width, fill: 'none', 'stroke-linecap': 'round', 'stroke-opacity': op },
+    t0 === null ? { o: 0 } : { d: 0 });
+  if (t0 !== null) draw(e, t0, dur);
+  return e;
+};
+
+// 曲线上的关键点
+const dotAt = (p, X, Y, a, s, color, t0, r = 9) => {
+  const g = G(p, { o: 0 });
+  g.append(mk('circle', { cx: X(a), cy: Y(s), r, fill: color, stroke: COL.board, 'stroke-width': 2 }));
+  tw(g, { o: 1 }, t0, .35);
+  return g;
+};
+
+// 水平箭头（可带标签）
+const arrowLR = (p, xa, xb, y, color, t0, label) => {
+  const g = G(p, { o: 0 });
+  const head = xb < xa ? -1 : 1;
+  g.append(mk('path', { d: `M${xa} ${y}H${xb}`, stroke: color, 'stroke-width': 3, fill: 'none' }));
+  g.append(mk('path', { d: `M${xb + 12 * head} ${y - 7}L${xb} ${y}L${xb + 12 * head} ${y + 7}`, stroke: color, 'stroke-width': 3, fill: 'none' }));
+  if (label) T(g, label, { x: (xa + xb) / 2, y: y - 14, size: 26, fill: color, anchor: 'middle' });
+  tw(g, { o: 1 }, t0, .4);
+  return g;
+};
+
+const PI = Math.PI;
+const XT = [[0, '0'], [PI / 2, 'π/2'], [PI, 'π'], [3 * PI / 2, '3π/2'], [2 * PI, '2π']];
+
+/* ---------- 节拍 ---------- */
+
+const BEATS = [
+
+// 1. 引入：周期现象都是波浪 ------------------------------------------------
+['intro', '图象与性质', (m, D) => {
+  const g = S.title = G(scene, { o: 0, y: 26 });
+  T(g, '第二章 · 三角函数', { x: 800, y: 310, size: 30, fill: COL.dim, anchor: 'middle' });
+  T(g, '正弦函数 余弦函数的图象与性质', { x: 800, y: 424, size: 66, weight: 600, anchor: 'middle' });
+  tw(g, { o: 1, y: 0 }, .2, 1.1, out);
+
+  const nu = T(scene, '把它当作函数：每个角 x，对应唯一的值 y', { x: 800, y: 508, size: 30, fill: COL.dim, anchor: 'middle', o: 0 });
+  pop(nu, m('new', .3));
+
+  // 一条横贯全屏的波浪，随旁白描出
+  let d = '';
+  for (let i = 0; i <= 140; i++) {
+    const x = 100 + 1400 * i / 140;
+    const y = 650 - 75 * Math.sin((x - 100) / 1400 * 4 * PI);
+    d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+  }
+  const w = path(scene, d, { stroke: CS, 'stroke-width': 5, fill: 'none', 'stroke-linecap': 'round' }, { d: 0 });
+  draw(w, m('graph'), 2.4);
+
+  // 周期现象三例
+  const exs = [];
+  [['🌊 潮汐', 275, 545], ['🎡 摩天轮', 975, 545], ['🎵 声波', 800, 762]].forEach(([s, x, y], i) => {
+    const t = T(scene, s, { x, y, size: 30, fill: COL.chalk, anchor: 'middle', o: 0 });
+    pop(t, m('why', .3 + i * .45));
+    exs.push(t);
+  });
+
+  const plan = T(scene, '会画 · 会读性质 · 认识对称与周期', { x: 800, y: 840, size: 30, fill: COL.task, anchor: 'middle', o: 0 });
+  pop(plan, m('plan'));
+
+  // intro 挂在 scene 上、不随 panel() 自动回收 —— 拍末淡出（同第一章）
+  [g, nu, w, ...exs, plan].forEach(e => hide(e, D - .8, .7));
+}],
+
+// 2. 五点法画 y = sin x ------------------------------------------------------
+['fivepoint', '五点法', (m) => {
+  const p = panel(0);
+  header(p, '五点法：画 y = sin x', 0);
+
+  const ax = mkAxes(p, { X0: 660, y0: 520, xu: 120, yu: 158, xticks: XT });
+
+  // 左侧：五个关键点的表
+  const tb = G(p, { o: 0 });
+  tb.append(mk('rect', { x: 150, y: 258, width: 380, height: 430, rx: 16,
+                          fill: COL.dim, 'fill-opacity': .06, stroke: COL.dim, 'stroke-opacity': .3 }));
+  T(tb, 'x', { x: 268, y: 316, size: 28, fill: COL.dim, anchor: 'middle' });
+  T(tb, 'sin x', { x: 430, y: 316, size: 28, fill: COL.dim, anchor: 'middle' });
+  tw(tb, { o: 1 }, m('five', .2), .5);
+
+  const rows = [[0, '0', '0'], [PI / 2, 'π/2', '1'], [PI, 'π', '0'], [3 * PI / 2, '3π/2', '−1'], [2 * PI, '2π', '0']];
+  rows.forEach(([a, xs, ys], i) => {
+    const g = G(p, { o: 0 });
+    T(g, xs, { x: 268, y: 372 + i * 66, size: 32, fill: COL.chalk, anchor: 'middle' });
+    T(g, ys, { x: 430, y: 372 + i * 66, size: 32, fill: ys === '0' ? COL.dim : CS, anchor: 'middle' });
+    tw(g, { o: 1 }, m('p' + (i + 1)), .4);
+    dotAt(p, ax.X, ax.Y, a, Math.sin(a), CS, m('p' + (i + 1), .15));
+  });
+
+  const tip = T(p, '三个零点 · 一个最高点 · 一个最低点', { x: 340, y: 730, size: 26, fill: COL.task, anchor: 'middle', o: 0 });
+  pop(tip, m('five', .8));
+
+  // 光滑曲线
+  curveEl(p, Math.sin, 0, 2 * PI, ax, CS, m('connect'), 2.0);
+  curveEl(p, Math.sin, 2 * PI, 2.22 * PI, ax, CS, m('more', .1), .6, .35);
+  const cap = T(p, '之后每个周期重复', { x: 1080, y: 782, size: 28, fill: COL.task, anchor: 'middle', o: 0 });
+  pop(cap, m('more', .5));
+}],
+
+// 3. 余弦曲线：向左平移 π/2 ---------------------------------------------------
+['coscurve', '余弦曲线', (m) => {
+  const p = panel(0);
+  header(p, '余弦曲线：与正弦曲线差一个平移', 0);
+
+  const ax = mkAxes(p, { X0: 660, y0: 520, xu: 120, yu: 158, xticks: XT });
+
+  // 五个点 + 表（cos 值）
+  const tb = G(p, { o: 0 });
+  tb.append(mk('rect', { x: 150, y: 258, width: 380, height: 430, rx: 16,
+                          fill: COL.dim, 'fill-opacity': .06, stroke: COL.dim, 'stroke-opacity': .3 }));
+  T(tb, 'x', { x: 268, y: 316, size: 28, fill: COL.dim, anchor: 'middle' });
+  T(tb, 'cos x', { x: 430, y: 316, size: 28, fill: COL.dim, anchor: 'middle' });
+  tw(tb, { o: 1 }, .3, .5);
+  const rows = [[0, '0', '1'], [PI / 2, 'π/2', '0'], [PI, 'π', '−1'], [3 * PI / 2, '3π/2', '0'], [2 * PI, '2π', '1']];
+  rows.forEach(([a, xs, ys], i) => {
+    const g = G(p, { o: 0 });
+    T(g, xs, { x: 268, y: 372 + i * 66, size: 32, fill: COL.chalk, anchor: 'middle' });
+    T(g, ys, { x: 430, y: 372 + i * 66, size: 32, fill: ys === '0' ? COL.dim : CC, anchor: 'middle' });
+    tw(g, { o: 1 }, m('five', i * .35), .4);
+    dotAt(p, ax.X, ax.Y, a, Math.cos(a), CC, m('five', i * .35 + .12));
+  });
+
+  curveEl(p, Math.cos, 0, 2 * PI, ax, CC, m('draw'), 1.6);
+
+  // 对比：淡的正弦曲线 + 平移箭头
+  const faint = curveEl(p, Math.sin, 0, 2 * PI, ax, CS, null, 0, 1);
+  tw(faint, { o: .35 }, m('rel'), .6);
+  arrowLR(p, ax.X(PI / 2), ax.X(0), ax.Y(1) - 40, COL.task, m('rel', .3), '向左 π/2');
+
+  const chip = chipG(p, ['cos x = sin(x + π/2)'], 800, 806, COL.task, 34);
+  tw(chip, { o: 1, s: 1 }, m('rel', .6), .5, back);
+  const nm = T(p, '记住：余弦 = 正弦向左平移 π/2', { x: 800, y: 850, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
+  pop(nm, m('name'));
+}],
+
+// 4. 从图象读性质 -------------------------------------------------------------
+['readprops', '读性质', (m) => {
+  const p = panel(0);
+  header(p, '从图象读性质', 0);
+
+  const ax = mkAxes(p, { X0: 300, y0: 500, xu: 118, yu: 150, a0: -.75, xticks: XT });
+  curveEl(p, Math.sin, 0, 2 * PI, ax, CS, .3, 1.2);
+
+  // 定义域：轴向两端再伸出一点
+  arrowLR(p, ax.X(0) - 40, ax.X(-.62), ax.Y(0), COL.dim, m('dom', .2));
+  arrowLR(p, ax.X(0) + 40, ax.X(2 * PI + .62), ax.Y(0), COL.dim, m('dom', .2));
+  const c1 = chipG(p, ['定义域：全体实数 R'], 1290, 330, CC, 30);
+  tw(c1, { o: 1, s: 1 }, m('dom'), .5, back);
+
+  // 值域：±1 之间的色带
+  const band = G(p, { o: 0 });
+  band.append(mk('rect', { x: ax.X(0), y: ax.Y(1), width: ax.X(2 * PI) - ax.X(0), height: ax.Y(-1) - ax.Y(1),
+                            fill: CS, 'fill-opacity': .08 }));
+  tw(band, { o: 1 }, m('range'), .6);
+  const c2 = chipG(p, ['值域：[−1, 1]'], 1290, 430, CS, 30);
+  tw(c2, { o: 1, s: 1 }, m('range', .2), .5, back);
+
+  // 零点
+  [0, PI, 2 * PI].forEach((a, i) => dotAt(p, ax.X, ax.Y, a, 0, COL.int, m('zero', i * .3), 8));
+  const c3 = chipG(p, ['零点：x = kπ（k 为整数）'], 1290, 530, CT, 30);
+  tw(c3, { o: 1, s: 1 }, m('zero', .3), .5, back);
+
+  // 最值
+  dotAt(p, ax.X, ax.Y, PI / 2, 1, COL.task, m('ext'), 9);
+  dotAt(p, ax.X, ax.Y, 3 * PI / 2, -1, COL.task, m('ext', .3), 9);
+  const c4 = chipG(p, ['最大值 1 · 最小值 −1'], 1290, 630, COL.task, 30);
+  tw(c4, { o: 1, s: 1 }, m('ext', .3), .5, back);
+}],
+
+// 5. 奇偶性：对称 --------------------------------------------------------------
+['parity', '奇偶性', (m) => {
+  const p = panel(0);
+  header(p, '奇偶性：对称的曲线', 0);
+
+  // 左：奇函数（sin，[−π, π]）；右：偶函数（cos，[−π, π]）
+  const axL = mkAxes(p, { X0: 420, y0: 500, xu: 78, yu: 145, a0: -PI - .3, a1: PI + .3, xticks: [[-PI, '−π'], [PI, 'π']] });
+  const axR = mkAxes(p, { X0: 1180, y0: 500, xu: 78, yu: 145, a0: -PI - .3, a1: PI + .3, xticks: [[-PI, '−π'], [PI, 'π']] });
+
+  // 正弦：右半实线，左半虚影（关于原点对称）
+  curveEl(p, Math.sin, 0, PI, axL, CS, m('odd'), 1.0);
+  const ghL = curveEl(p, Math.sin, -PI, 0, axL, COL.task, null, 0, 1);
+  tw(ghL, { o: .55 }, m('odd', .8), .5);
+  const cL = chipG(p, ['sin(−x) = −sin x'], 420, 742, CS, 30);
+  tw(cL, { o: 1, s: 1 }, m('odd', .5), .5, back);
+  const tL = T(p, '奇函数 · 关于原点对称', { x: 420, y: 790, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
+  pop(tL, m('odd', .8));
+
+  // 余弦：右半实线，左半虚影（关于 y 轴对称）
+  curveEl(p, Math.cos, 0, PI, axR, CC, m('even'), 1.0);
+  const ghR = curveEl(p, Math.cos, -PI, 0, axR, COL.task, null, 0, 1);
+  tw(ghR, { o: .55 }, m('even', .8), .5);
+  const cR = chipG(p, ['cos(−x) = cos x'], 1180, 742, CC, 30);
+  tw(cR, { o: 1, s: 1 }, m('even', .5), .5, back);
+  const tR = T(p, '偶函数 · 关于 y 轴对称', { x: 1180, y: 790, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
+  pop(tR, m('even', .8));
+
+  const mid = T(p, '画出一半 · 推出另一半', { x: 800, y: 250, size: 28, fill: COL.dim, anchor: 'middle', o: 0 });
+  pop(mid, m('use'));
+  const why = T(p, '单位圆上：横坐标是角的偶函数，纵坐标是角的奇函数', { x: 800, y: 842, size: 26, fill: COL.task, anchor: 'middle', o: 0 });
+  pop(why, m('why'));
+}],
+
+// 6. 单调性与最值 ---------------------------------------------------------------
+['mono', '单调性', (m) => {
+  const p = panel(0);
+  header(p, '单调性与最值', 0);
+
+  const X0 = 490, xu = 105, y0 = 520, yu = 165;
+  const ax = mkAxes(p, { X0, y0, xu, yu, a0: -PI - .3, a1: 3 * PI + .3,
+    xticks: [[-PI, '−π'], [-PI / 2, '−π/2'], [PI / 2, 'π/2'], [PI, 'π'], [3 * PI / 2, '3π/2'], [2 * PI, '2π'], [3 * PI, '3π']] });
+  curveEl(p, Math.sin, -PI, 3 * PI, ax, CS, .3, 1.6, .3, 4);
+
+  // 递增段
+  curveEl(p, Math.sin, -PI / 2, PI / 2, ax, COL.good, m('inc'), .8, 1, 7);
+  const li = T(p, '↗ 递增', { x: 490, y: 322, size: 28, fill: COL.good, anchor: 'middle', o: 0 });
+  pop(li, m('inc', .5));
+
+  // 递减段
+  curveEl(p, Math.sin, PI / 2, 3 * PI / 2, ax, COL.bad, m('dec'), .8, 1, 7);
+  const ld = T(p, '↘ 递减', { x: 820, y: 322, size: 28, fill: COL.bad, anchor: 'middle', o: 0 });
+  pop(ld, m('dec', .5));
+
+  // 最值点
+  dotAt(p, ax.X, ax.Y, PI / 2, 1, COL.task, m('ext'), 10);
+  const lt = T(p, '最大值 1', { x: ax.X(PI / 2) + 20, y: ax.Y(1) - 12, size: 26, fill: COL.task, anchor: 'start', o: 0 });
+  pop(lt, m('ext', .2));
+  dotAt(p, ax.X, ax.Y, 3 * PI / 2, -1, COL.task, m('ext', .5), 10);
+  const lb = T(p, '最小值 −1', { x: ax.X(3 * PI / 2) + 20, y: ax.Y(-1) + 34, size: 26, fill: COL.task, anchor: 'start', o: 0 });
+  pop(lb, m('ext', .7));
+
+  // 周期性重复 + 区间公式
+  curveEl(p, Math.sin, 3 * PI / 2, 3 * PI, ax, COL.good, m('rep'), .6, 1, 7);
+  const c = chipG(p, ['递增区间：[−π/2 + 2kπ, π/2 + 2kπ]，k ∈ Z'], 800, 806, COL.task, 30);
+  tw(c, { o: 1, s: 1 }, m('rep', .3), .5, back);
+}],
+
+// 7. 周期 ------------------------------------------------------------------------
+['period', '周期', (m) => {
+  const p = panel(0);
+  header(p, '周期：重复的波', 0);
+
+  const X = a => 170 + a * 105, Y = s => 640 - s * 130;
+  const ax = { X, Y };
+  // 简易轴（0 到 4π）
+  const g = G(p, { o: 0 });
+  g.append(mk('path', { d: `M150 ${Y(0)}H${X(4 * PI) + 20}`, stroke: COL.dim, 'stroke-width': 3, fill: 'none' }));
+  g.append(mk('path', { d: `M${X(4 * PI) + 8} ${Y(0) - 8}L${X(4 * PI) + 24} ${Y(0)}L${X(4 * PI) + 8} ${Y(0) + 8}Z`, fill: COL.dim }));
+  [[0, '0'], [PI, 'π'], [2 * PI, '2π'], [3 * PI, '3π'], [4 * PI, '4π']].forEach(([a, lab]) => {
+    g.append(mk('path', { d: `M${X(a)} ${Y(0) - 6}V${Y(0) + 6}`, stroke: COL.dim, 'stroke-width': 2.5, fill: 'none' }));
+    T(g, lab, { x: X(a), y: Y(0) + 32, size: 24, fill: COL.dim, anchor: 'middle' });
+  });
+  [1, -1].forEach(s => g.append(mk('path', { d: `M150 ${Y(s)}H${X(4 * PI) + 20}`, stroke: COL.dim, 'stroke-width': 1.5, 'stroke-dasharray': '4 6', 'stroke-opacity': .35, fill: 'none' })));
+  tw(g, { o: 1 }, .2, .5);
+
+  // 两个完整周期
+  curveEl(p, Math.sin, 0, 4 * PI, ax, CS, m('def', .1), 1.8);
+
+  // 平移重合：第一周期高亮 + 2π 箭头
+  curveEl(p, Math.sin, 0, 2 * PI, ax, COL.task, m('def', .4), 1.0, .9, 7);
+  arrowLR(p, X(PI / 2), X(PI / 2 + 2 * PI), Y(1) - 34, COL.task, m('def', .8), '2π');
+
+  const cT = chipG(p, ['f(x + T) = f(x)，最小正周期 T = 2π'], 830, 848, COL.task, 30);
+  tw(cT, { o: 1, s: 1 }, m('T'), .5, back);
+
+  // 单位圆小插图：转一圈 = 2π
+  const cir = path(p, `M390 320A90 90 0 1 1 210 320A90 90 0 1 1 390 320`, { stroke: COL.dim, 'stroke-width': 2.5, fill: 'none' }, { o: 0 });
+  tw(cir, { o: 1 }, m('how'), .4);
+  const uc = G(p, { x: 300, y: 320, o: 0 });
+  uc.append(mk('path', { d: 'M0 0L90 0', stroke: COL.chalk, 'stroke-width': 4, fill: 'none', 'stroke-linecap': 'round' }));
+  uc.append(mk('circle', { cx: 90, cy: 0, r: 7, fill: COL.task }));
+  tw(uc, { o: 1 }, m('how'), .3);
+  tw(uc, { r: -360 }, m('how', .2), 3.2, lin);
+  const cap = T(p, '转一圈 = 2π，正弦值完成一个循环', { x: 300, y: 452, size: 24, fill: COL.dim, anchor: 'middle', o: 0 });
+  pop(cap, m('how', .4));
+
+  const cN = chipG(p, ['T(sin) = T(cos) = 2π'], 1240, 468, CS, 28);
+  tw(cN, { o: 1, s: 1 }, m('note'), .5, back);
+}],
+
+// 8. 随堂检测 --------------------------------------------------------------------
+['q1', '随堂检测', (m) => {
+  const p = panel(0);
+  header(p, '随堂检测', 0);
+
+  p.append(mk('rect', { x: 400, y: 210, width: 800, height: 84, rx: 20,
+                        fill: COL.dim, 'fill-opacity': .08, stroke: COL.dim, 'stroke-opacity': .35 }));
+  T(p, '五点法：三个零点 · 一个最高点 · 一个最低点，布满完整的一周期', { x: 800, y: 262, size: 30, fill: COL.dim, anchor: 'middle' });
+}, {
+  ask: done => quiz(BAND, [{
+    id: 'c-five',
+    prompt: ['用五点法画 y = sin x（0 ≤ x ≤ 2π），五个关键点的横坐标是'],
+    build: choice([['0，π/2，π，3π/2，2π'], ['0，π，2π，3π，4π'], ['π/2，π，3π/2，2π，5π/2'], ['0，π/4，π/2，3π/4，π']], 0,
+      '五个点：零点 0、π、2π；最高点 π/2；最低点 3π/2。',
+      [null,
+       '这是 π 的整数倍——只有零点，漏掉了最高点和最低点。',
+       '这是从 π/2 开始的一段——标准五点法从 0 开始、到 2π 结束。',
+       '这只覆盖半个周期——五点法要布满完整的 [0, 2π]。'])
+  }], done)
+}],
+
+// 9. 章末练习 --------------------------------------------------------------------
+['final1', '章末练习', () => {
+  panel(0);
+}, {
+  ask: done => quiz(SCREEN, [
+    { id: 'p-period', prompt: ['y = sin x 的最小正周期是几个 π？填一填。'],
+      build: blanks([{
+        parts: ['T = ', { box: '2' }, 'π'],
+        hint: '单位圆转一整圈，曲线重复一次——一圈是 2π。',
+        why: 'T = 2π，所以填 2。' }]) },
+    { id: 'p-parity', prompt: ['函数 y = cos x 是'],
+      build: choice([['奇函数'], ['偶函数'], ['既奇又偶'], ['非奇非偶']], 1,
+        '余弦曲线关于 y 轴对称：cos(−x) = cos x，是偶函数。',
+        ['奇函数的图象关于原点对称——余弦曲线不关于原点对称。',
+         null,
+         '既奇又偶的只有 y = 0 这类特殊函数。',
+         '余弦函数是偶函数，不是“非奇非偶”。']) },
+  ], done, '章末练习')
+}],
+
+// 10. 结束 ------------------------------------------------------------------------
+['finish', '完成', () => {
+  panel(0);
+}, { ask: finishCard }],
+
+];
+
+boot();
+</script>
+
+<script>
+// blog 集成：悬浮「返回站点主页」胶囊。ch02 页面骨架由引擎构建，这里只追加一个链接。
+(function () {
+  function add() {
+    if (document.getElementById('pmBack')) return;
+    var a = document.createElement('a');
+    a.id = 'pmBack';
+    a.href = '../../';
+    a.textContent = '\u2190 返回站点主页';
+    a.title = '返回站点主页';
+    a.setAttribute('style', 'position:fixed;top:10px;left:12px;z-index:9999;padding:6px 12px;'
+      + 'border-radius:999px;background:rgba(22,33,29,.82);color:#e8e3d5;'
+      + 'font:500 13px/1.4 system-ui,sans-serif;text-decoration:none');
+    document.body.appendChild(a);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add);
+  else add();
+})();
+</script>
+</body>
+</html>
