@@ -153,6 +153,16 @@ const TOOLS: Tool[] = [
         to: '#0891b2',
         glow: '34, 211, 238',
     },
+    {
+        href: '/earth-globe/index.html',
+        title: '3D 地球 · 国界线与著名地标',
+        desc: '可拖拽旋转的 3D 地球：高清卫星贴图、国界线与 53 个著名地标。点击地标查看详情并自动飞抵，支持搜索、经纬网与国家名称标注。',
+        icon: '🌍',
+        tags: ['3D 地球', '国界线', '著名地标'],
+        from: '#3b82f6',
+        to: '#1e3a8a',
+        glow: '59, 130, 246',
+    },
 ];
 
 const FEATURED = TOOLS[0];
