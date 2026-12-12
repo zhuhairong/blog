@@ -53994,6 +53994,13 @@ let hoveredScenic = -1;
 const sc5card = document.getElementById('sc5card');
 const scenItems = [];
 const scenHits = [];
+/* ---- 5A 标签防重叠(declutter)与分级增密状态 ---- */
+const scenRectPool = [];
+let scenRectN = 0;
+let scenOrderArr = [];
+const _scenPV = new THREE.Vector3();
+const SCEN_DECLUT_PAD = 2.5;
+window.__scenDbg = { shown: 0, total: 0, r: 0, rects: [] };
 {
   const dotGeoS = new THREE.SphereGeometry(0.0042, 8, 8);
   const hitGeoS = new THREE.SphereGeometry(0.02, 8, 8);
@@ -54012,9 +54019,10 @@ const scenHits = [];
     hit.position.copy(dir).multiplyScalar(1.006);
     hit.userData.si = i;
     const shortN = String(rec[0]).split('（')[0].split('(')[0];
-    const sp = makeTextSprite(shortN, {
-      px: 30, weight: '600', color: '#eafff0',
-      bg: 'rgba(8,26,16,0.5)', bgStroke: 'rgba(140,240,170,0.3)', pad: 14
+    const dispN = shortN.length > 9 ? shortN.slice(0, 9) + '…' : shortN;
+    const sp = makeTextSprite(dispN, {
+      px: 26, weight: '600', color: '#eafff0',
+      bg: 'rgba(8,26,16,0.45)', bgStroke: 'rgba(140,240,170,0.25)', pad: 9
     });
     sp.visible = false;
     scenGroup.add(sp);
@@ -54024,6 +54032,19 @@ const scenHits = [];
     scenHits.push(hit);
     scenItems.push({ dir, dot, glow, sp });
   });
+  // 标签优先级：批次越早=越知名=越优先显示（随放大逐批增多）
+  let yMin = 9999, yMax = 0;
+  for (let i = 0; i < SCENIC.length; i++) {
+    const y = parseInt(SCENIC[i][4], 10) || 2015;
+    if (y < yMin) yMin = y;
+    if (y > yMax) yMax = y;
+  }
+  for (let i = 0; i < scenItems.length; i++) {
+    const y = parseInt(SCENIC[i][4], 10) || 2015;
+    scenItems[i].rf = yMax > yMin ? (y - yMin) / (yMax - yMin) : 0;
+    scenItems[i].gate = 2.55 - scenItems[i].rf * 0.95;
+  }
+  scenOrderArr = scenItems.map((_, i) => i).sort((a, b) => (scenItems[a].rf - scenItems[b].rf) || (a - b));
   globe.add(scenGroup);
 }
 
@@ -54524,23 +54545,107 @@ function updateLabels() {
   }
 
   if (scenOn) {
-    const sFade = clamp((2.55 - dist) / 0.7, 0, 1);
+    // ---- Google 地图式：屏幕恒定小点 + 标签随放大渐显 + 屏幕空间防重叠 ----
+    const vw = renderer.domElement.clientWidth || 1;
+    const vh = renderer.domElement.clientHeight || 1;
+    const h5 = wpp * 6;
+    const gs = clamp(wpp * 7, 0.0085, 0.021);
+    const ds2 = clamp(wpp * 2.9 / 0.0042, 0.4, 1.9);
     for (let i = 0; i < scenItems.length; i++) {
       const it = scenItems[i];
-      const dotv = it.dir.dot(camDir);
-      const front = dotv > 0.06;
-      let op = front ? sFade : 0;
-      if (i === scenSel && front) op = 1;
-      const h = wpp * 7.5;
-      it.sp.scale.set(h * it.sp.userData.aspect, h, 1);
-      it.sp.position.copy(it.dir).multiplyScalar(1.012 + h * 0.55);
-      it.sp.material.opacity = op;
-      it.sp.visible = op > 0.02;
-      const gd = clamp(wpp * 9 / 0.042, 0.5, 1.8);
-      it.glow.scale.set(0.042 * gd, 0.042 * gd, 1);
-      const ds2 = clamp(wpp * 5 / 0.0042, 0.5, 2.2);
+      it.glow.scale.set(gs, gs, 1);
       it.dot.scale.setScalar(i === scenSel ? ds2 * 1.6 : ds2);
+      it.sp.scale.set(h5 * it.sp.userData.aspect, h5, 1);
+      it.sp.position.copy(it.dir).multiplyScalar(1.012 + h5 * 0.55);
+      it.sp.material.opacity = 0;
+      it.sp.visible = false;
     }
+    scenRectN = 0;
+    let shown = 0;
+    if (dist < 2.62) {
+      const regRect = (dir, radius, hPx, asp) => {
+        _scenPV.copy(dir).multiplyScalar(radius).applyQuaternion(q).project(camera);
+        if (_scenPV.z > 1 || Math.abs(_scenPV.x) > 1.06 || Math.abs(_scenPV.y) > 1.06) return false;
+        const cx = (_scenPV.x * 0.5 + 0.5) * vw;
+        const cy = (-_scenPV.y * 0.5 + 0.5) * vh;
+        const hw = hPx * asp * 0.5 + SCEN_DECLUT_PAD;
+        const hh = hPx * 0.5 + SCEN_DECLUT_PAD;
+        let r = scenRectPool[scenRectN];
+        if (!r) r = scenRectPool[scenRectN] = { x1: 0, y1: 0, x2: 0, y2: 0 };
+        r.x1 = cx - hw; r.x2 = cx + hw; r.y1 = cy - hh; r.y2 = cy + hh;
+        scenRectN++;
+        return true;
+      };
+      if (provOn) {
+        for (let i = 0; i < capItems.length; i++) {
+          const it = capItems[i];
+          if (!it.sp || !it.sp.visible || it.dir.dot(camDir) <= 0.08) continue;
+          const hh2 = wpp * 13;
+          regRect(it.dir, 1.012 + hh2 * 0.55, 13, it.sp.userData.aspect);
+        }
+      }
+      if (labelsOn) {
+        for (let i = 0; i < lmItems.length; i++) {
+          const it = lmItems[i];
+          if (!it.label.visible || it.dir.dot(camDir) <= 0.06) continue;
+          const hh2 = wpp * 22;
+          regRect(it.dir, 1.012 + hh2 * 0.62, 22, it.label.userData.aspect);
+        }
+      }
+      if (countriesOn) {
+        for (let i = 0; i < cItems.length; i++) {
+          const it = cItems[i];
+          if (!it.sp.visible || it.dir.dot(camDir) <= 0.1) continue;
+          const hh2 = wpp * 15;
+          regRect(it.dir, 1.01 + hh2 * 0.55, 15, it.sp.userData.aspect);
+        }
+      }
+      const dbgRects = window.__scenDbgRects === true ? [] : null;
+      if (scenSel >= 0) {
+        const it = scenItems[scenSel];
+        const frontS = it.dir.dot(camDir) > 0.06;
+        it.sp.material.opacity = frontS ? 1 : 0;
+        it.sp.visible = frontS;
+        if (frontS) {
+          shown++;
+          if (regRect(it.dir, 1.012 + h5 * 0.55, 6, it.sp.userData.aspect) && dbgRects) {
+            const r = scenRectPool[scenRectN - 1];
+            dbgRects.push([r.x1, r.y1, r.x2, r.y2]);
+          }
+        }
+      }
+      for (let k = 0; k < scenOrderArr.length; k++) {
+        const i = scenOrderArr[k];
+        if (i === scenSel) continue;
+        const it = scenItems[i];
+        const op = it.dir.dot(camDir) > 0.06 ? clamp((it.gate - dist) / 0.25, 0, 1) : 0;
+        if (op <= 0.02) continue;
+        _scenPV.copy(it.dir).multiplyScalar(1.012 + h5 * 0.55).applyQuaternion(q).project(camera);
+        if (_scenPV.z > 1 || Math.abs(_scenPV.x) > 1.06 || Math.abs(_scenPV.y) > 1.06) continue;
+        const cx = (_scenPV.x * 0.5 + 0.5) * vw;
+        const cy = (-_scenPV.y * 0.5 + 0.5) * vh;
+        const hw = 6 * it.sp.userData.aspect * 0.5 + SCEN_DECLUT_PAD;
+        const hh = 3 + SCEN_DECLUT_PAD;
+        let ok = true;
+        for (let m = 0; m < scenRectN; m++) {
+          const r = scenRectPool[m];
+          if (!(cx + hw < r.x1 || cx - hw > r.x2 || cy + hh < r.y1 || cy - hh > r.y2)) { ok = false; break; }
+        }
+        if (!ok) continue;
+        let r = scenRectPool[scenRectN];
+        if (!r) r = scenRectPool[scenRectN] = { x1: 0, y1: 0, x2: 0, y2: 0 };
+        r.x1 = cx - hw; r.x2 = cx + hw; r.y1 = cy - hh; r.y2 = cy + hh;
+        scenRectN++;
+        it.sp.material.opacity = op;
+        it.sp.visible = true;
+        shown++;
+        if (dbgRects) dbgRects.push([r.x1, r.y1, r.x2, r.y2]);
+      }
+      window.__scenDbg.rects = dbgRects || [];
+    }
+    window.__scenDbg.shown = shown;
+    window.__scenDbg.total = scenItems.length;
+    window.__scenDbg.r = dist;
   }
 }
 
