@@ -53954,8 +53954,8 @@ if (QS.get('prov')) {
 const CAM_DIR = new THREE.Vector3(0, 0, 1);   // 相机指向地心的方向（globe 局部 +Z）
 const UP_Y = new THREE.Vector3(0, 1, 0);
 const HOME = { lat: 32, lon: 108 };           // 默认视角：面向亚洲（中国中部）
-const sph = { r: 2.9 };
-const des = { r: 2.9 };
+const sph = { r: 2.9, fov: 45 };
+const des = { r: 2.9, fov: 45 };
 const q = new THREE.Quaternion();             // 当前地球姿态（驱动 globe 组）
 const qDes = new THREE.Quaternion();          // 目标姿态（slerp 平滑追踪）
 
@@ -54097,7 +54097,7 @@ let labelsOn = true;
 let countriesOn = false;
 let lastInteract = 0;
 const pointers = new Map();
-let pinchStart = 0, pinchR = 0;
+let pinchStart = 0, pinchR = 0, pinchPrev = 0;
 let downInfo = null;
 const hoverNdc = new THREE.Vector2(-10, -10);
 let hoverPx = { x: 0, y: 0 };
@@ -54146,6 +54146,7 @@ el.addEventListener('pointerdown', (e) => {
     const ps = [...pointers.values()];
     pinchStart = Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y);
     pinchR = des.r;
+    pinchPrev = pinchStart;
     lastHit = null;   // 转入双指缩放；恢复单指时重新获取抓取点
   }
 });
@@ -54186,7 +54187,7 @@ el.addEventListener('pointermove', (e) => {
   } else if (pointers.size === 2 && pinchStart > 0) {
     const ps = [...pointers.values()];
     const cur = Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y);
-    if (cur > 0) des.r = clamp(pinchR * pinchStart / cur, 1.18, 6);
+    if (cur > 0 && pinchPrev > 0) { applyZoom(pinchPrev / cur); pinchPrev = cur; }
   }
 });
 
@@ -54202,10 +54203,27 @@ function endPointer(e) {
 el.addEventListener('pointerup', endPointer);
 el.addEventListener('pointercancel', endPointer);
 
+/* 望远镜式缩放：dolly 触底 1.18（大气壳 1.16 之外）后，剩余放大倍率转入 FOV 收窄，
+   不穿球实现再放大 ≥4 倍（FOV_MIN=11° ≈ tan(22.5°)/tan(5.5°) ≈ 4.3x）；缩小时先回 FOV 再退 dolly */
+const FOV_MIN = 11;
+function applyZoom(f) {            // f<1 放大，f>1 缩小
+  if (f < 1) {
+    const rT = des.r * f;
+    if (rT >= 1.18) { des.r = rT; }
+    else { des.r = 1.18; des.fov = clamp(des.fov * (rT / 1.18), FOV_MIN, 45); }
+  } else if (des.fov < 44.999) {
+    const need = 45 / des.fov;     // 把 FOV 放回 45 所需的缩小倍率
+    if (f <= need) { des.fov = clamp(des.fov * f, FOV_MIN, 45); }
+    else { des.fov = 45; des.r = clamp(des.r * (f / need), 1.18, 6); }
+  } else {
+    des.r = clamp(des.r * f, 1.18, 6);
+  }
+}
+
 el.addEventListener('wheel', (e) => {
   e.preventDefault();
   const dy = e.deltaY * (e.deltaMode === 1 ? 16 : 1);
-  des.r = clamp(des.r * Math.exp(dy * 0.0012), 1.18, 6);
+  applyZoom(Math.exp(dy * 0.0012));
   flying = false;
   lastInteract = performance.now();
 }, { passive: false });
@@ -54221,11 +54239,13 @@ function flyTo(lat, lon, r) {
   if (QS.get('snap')) {
     q.copy(qDes);
     sph.r = des.r;
+    sph.fov = des.fov;
     flying = false;
   }
 }
 
 function resetView() {
+  des.fov = 45;
   flyTo(HOME.lat, HOME.lon, 2.9);   // 重置回默认亚洲视角（与首屏一致）
 }
 
@@ -54506,9 +54526,9 @@ function updateLabels() {
     it.label.material.opacity = op;
     it.label.visible = op > 0.02;
     // 光点与圆点保持近似恒定的屏幕尺寸
-    const gd = clamp(wpp * 15 / 0.055, 0.5, 2.2);
+    const gd = clamp(wpp * 15 / 0.055, 0.05, 2.2);
     it.glow.scale.set(0.055 * gd, 0.055 * gd, 1);
-    const ds = clamp(wpp * 7 / 0.0124, 0.55, 2.6);
+    const ds = clamp(wpp * 7 / 0.0124, 0.05, 2.6);
     if (i !== selected && i !== hovered) it.dot.scale.setScalar(ds);
   }
 
@@ -54537,9 +54557,9 @@ function updateLabels() {
         it.sp.material.opacity = op;
         it.sp.visible = op > 0.02;
       }
-      const gd = clamp(wpp * 11 / 0.05, 0.5, 2.0);
+      const gd = clamp(wpp * 11 / 0.05, 0.05, 2.0);
       it.glow.scale.set(0.05 * gd, 0.05 * gd, 1);
-      const ds = clamp(wpp * 6 / 0.0084, 0.5, 2.4);
+      const ds = clamp(wpp * 6 / 0.0084, 0.05, 2.4);
       it.dot.scale.setScalar(ds);
     }
   }
@@ -54549,8 +54569,8 @@ function updateLabels() {
     const vw = renderer.domElement.clientWidth || 1;
     const vh = renderer.domElement.clientHeight || 1;
     const h5 = wpp * 6;
-    const gs = clamp(wpp * 7, 0.0085, 0.021);
-    const ds2 = clamp(wpp * 2.9 / 0.0042, 0.4, 1.9);
+    const gs = clamp(wpp * 7, 0.0015, 0.021);
+    const ds2 = clamp(wpp * 2.9 / 0.0042, 0.05, 1.9);
     for (let i = 0; i < scenItems.length; i++) {
       const it = scenItems[i];
       it.glow.scale.set(gs, gs, 1);
@@ -54646,6 +54666,10 @@ function updateLabels() {
     window.__scenDbg.shown = shown;
     window.__scenDbg.total = scenItems.length;
     window.__scenDbg.r = dist;
+    window.__scenDbg.fov = camera.fov;
+    window.__scenDbg.dotPx = 2 * 0.0042 * ds2 / wpp;
+    window.__scenDbg.glowPx = gs / wpp;
+    window.__scenDbg.labelPx = h5 / wpp;
   }
 }
 
@@ -54702,6 +54726,7 @@ function animate() {
   const k = flying ? 1 - Math.exp(-dt * 2.4) : 1 - Math.exp(-dt * 9);
   q.slerp(qDes, clamp(k, 0, 1));
   sph.r += (des.r - sph.r) * k;
+  sph.fov += (des.fov - sph.fov) * k;
   if (flying && Math.abs(des.r - sph.r) < 0.01 && q.angleTo(qDes) < 0.004) {
     flying = false;
     q.copy(qDes);
@@ -54710,6 +54735,10 @@ function animate() {
   globe.updateMatrixWorld();
   camera.position.set(0, 0, sph.r);
   camera.lookAt(0, 0, 0);
+  if (Math.abs(camera.fov - sph.fov) > 1e-4) {
+    camera.fov = sph.fov;
+    camera.updateProjectionMatrix();
+  }
   sun.position.copy(SUN_OFF).applyQuaternion(camera.quaternion).multiplyScalar(10);
 
   // 悬停拾取
@@ -54758,7 +54787,8 @@ function animate() {
             }
           }
           dbgTxt += ' ANG:' + q.angleTo(qDes).toFixed(4) +
-            ' FLY:' + flying + ' R:' + sph.r.toFixed(3) + '/' + des.r.toFixed(3);
+            ' FLY:' + flying + ' R:' + sph.r.toFixed(3) + '/' + des.r.toFixed(3) +
+            ' FOV:' + sph.fov.toFixed(1) + '/' + des.fov.toFixed(1);
           document.getElementById('dbg').textContent += dbgTxt;
         } catch (e) {
           document.getElementById('dbg').textContent += ' CAPTURE-ERR:' + (e && e.message);
