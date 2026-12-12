@@ -144,7 +144,7 @@ const TOOLS: Tool[] = [
         glow: '217, 119, 6',
     },
     {
-        href: '/sanjiao-hanshu/index.html',
+        href: '/sanjiao-hanshu/index.html?v=2',
         title: '三角函数 · 互动动画课',
         desc: '从测量旗杆高度出发的三角函数入门课：10 节带动画与中文语音旁白的章节，讲解直角三角形定义、特殊角函数值、单位圆与正弦曲线，附互动练习与随堂检测。',
         icon: '📐',
