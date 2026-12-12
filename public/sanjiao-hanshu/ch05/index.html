@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第五章 · 诱导公式</title>
+<link rel="stylesheet" href="../lib/engine.css">
+<link rel="expect" href="#bar" blocking="render"><!-- hold the first frame until the player exists, so the page transition can run -->
+</head>
+<body>
+<script src="../lib/engine.js"></script>
+<script src="../lib/math.js"></script>
+<script src="audio/zh/timings.js"></script>
+<script>
+/* ------------------------------------------------------------------ *
+ *  第五章 · 诱导公式                                                    *
+ *  线索：sin150° 的疑问 -> 对称法 -> 公式一(负角) -> 公式二(π+α)        *
+ *        -> 公式三(π−α) -> 公式四(π/2±α) -> 步骤 -> 检测 -> 练习       *
+ * ------------------------------------------------------------------ */
+
+const CHAPTER = { number: 5, title: '诱导公式', minutes: 4, language: 'zh', next: '../ch06/' };
+
+const CS = COL.nat;    // α 角 / sin 系
+const CC = COL.whole;  // 对比色
+const CT = COL.int;    // 强调色
+
+/* ---------- 小工具（沿用前几章） ---------- */
+
+const chipG = (p, parts, x, y, color, size = 34) => {
+  const g = G(p, { x, y, o: 0, s: .6 });
+  const w = mathW(parts, size) + 44;
+  g.append(mk('rect', { x: -w / 2, y: -size - 14, width: w, height: size + 36, rx: 14,
+                        fill: color, 'fill-opacity': .12, stroke: color, 'stroke-width': 1.5 }));
+  M(g, parts, { x: 0, y: 0, size, anchor: 'middle' });
+  return g;
+};
+
+const formula = (p, parts, x, y, size, color, t0) => {
+  const g = G(p, { x, y, o: 0 });
+  M(g, parts, { x: 0, y: 0, size, anchor: 'middle' });
+  g.setAttribute('fill', color || COL.chalk);
+  pop(g, t0);
+  return g;
+};
+
+const PI = Math.PI;
+
+// 单位圆（含坐标轴）
+const ucDgm = (p, cx, cy, r) => {
+  const g = G(p, { o: 0 });
+  g.append(mk('circle', { cx, cy, r, fill: 'none', stroke: COL.dim, 'stroke-width': 2.5, 'stroke-opacity': .7 }));
+  g.append(mk('path', { d: `M${cx - r - 34} ${cy}H${cx + r + 34}`, stroke: COL.dim, 'stroke-width': 2, 'stroke-opacity': .55 }));
+  g.append(mk('path', { d: `M${cx} ${cy - r - 34}V${cy + r + 34}`, stroke: COL.dim, 'stroke-width': 2, 'stroke-opacity': .55 }));
+  tw(g, { o: 1 }, .1, .4);
+  return g;
+};
+
+// 圆上的点 + 标签（deg 为视觉角度）
+const ptAt = (p, cx, cy, r, deg, color, t0, lab, dx = 16, dy = -12) => {
+  const rad = deg * PI / 180;
+  const x = cx + r * Math.cos(rad), y = cy - r * Math.sin(rad);
+  const g = G(p, { o: 0 });
+  g.append(mk('path', { d: `M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}`, stroke: color, 'stroke-width': 2.5, 'stroke-opacity': .5 }));
+  g.append(mk('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: 8, fill: color, stroke: COL.board, 'stroke-width': 2 }));
+  if (lab) T(g, lab, { x: x + dx, y: y + dy, size: 26, fill: color, anchor: 'start' });
+  tw(g, { o: 1 }, t0, .4);
+  return g;
+};
+
+// 步骤盒（圆角底板 + 居中文字）
+const stepBox = (p, cx, cy, w, parts, color, t0, size = 28) => {
+  const g = G(p, { x: cx, y: cy, o: 0, s: .8 });
+  g.append(mk('rect', { x: -w / 2, y: -size - 16, width: w, height: size + 40, rx: 12,
+                        fill: color, 'fill-opacity': .1, stroke: color, 'stroke-width': 1.5 }));
+  M(g, parts, { x: 0, y: 0, size, anchor: 'middle' });
+  tw(g, { o: 1, s: 1 }, t0, .45, back);
+  return g;
+};
+
+// 水平箭头（可带标签）
+const arrowH = (p, x1, x2, y, color, t0, label) => {
+  const g = G(p, { o: 0 });
+  g.append(mk('path', { d: `M${x1} ${y}H${x2}`, stroke: color, 'stroke-width': 3, fill: 'none' }));
+  g.append(mk('path', { d: `M${x2 - 12} ${y - 7}L${x2} ${y}L${x2 - 12} ${y + 7}`, stroke: color, 'stroke-width': 3, fill: 'none' }));
+  if (label) T(g, label, { x: (x1 + x2) / 2, y: y - 16, size: 22, fill: color, anchor: 'middle' });
+  tw(g, { o: 1 }, t0, .4);
+  return g;
+};
+
+/* ---------- 节拍 ---------- */
+
+const BEATS = [
+
+// 1. 引入：sin 150° 怎么办 ------------------------------------------------
+['intro', '诱导公式', (m, D) => {
+  const g = S.title = G(scene, { o: 0, y: 26 });
+  T(g, '第五章 · 三角函数', { x: 800, y: 286, size: 30, fill: COL.dim, anchor: 'middle' });
+  T(g, '诱导公式 —— 用对称化任意角为锐角', { x: 800, y: 392, size: 52, weight: 600, anchor: 'middle' });
+  tw(g, { o: 1, y: 0 }, .2, 1.1, out);
+
+  const extras = [];
+  const q = chipG(scene, ['sin 150° = ?'], 400, 560, COL.task, 52);
+  tw(q, { o: 1, s: 1 }, .8, .5, back);
+  extras.push(q);
+
+  // 对称图：30° 与 150° 关于 y 轴
+  const cx = 1080, cy = 560, r = 160;
+  const dg = G(scene, { o: 0 });
+  dg.append(mk('circle', { cx, cy, r, fill: 'none', stroke: COL.dim, 'stroke-width': 2.5, 'stroke-opacity': .7 }));
+  dg.append(mk('path', { d: `M${cx - r - 34} ${cy}H${cx + r + 34}`, stroke: COL.dim, 'stroke-width': 2, 'stroke-opacity': .55 }));
+  dg.append(mk('path', { d: `M${cx} ${cy - r - 34}V${cy + r + 34}`, stroke: CT, 'stroke-width': 3, 'stroke-dasharray': '8 8', 'stroke-opacity': .8 }));
+  const p30 = [cx + r * Math.cos(PI / 6), cy - r * Math.sin(PI / 6)];
+  const p150 = [cx + r * Math.cos(5 * PI / 6), cy - r * Math.sin(5 * PI / 6)];
+  dg.append(mk('path', { d: `M${cx} ${cy}L${p30[0].toFixed(1)} ${p30[1].toFixed(1)}`, stroke: CS, 'stroke-width': 3 }));
+  dg.append(mk('path', { d: `M${cx} ${cy}L${p150[0].toFixed(1)} ${p150[1].toFixed(1)}`, stroke: CT, 'stroke-width': 3 }));
+  dg.append(mk('path', { d: `M${p30[0].toFixed(1)} ${p30[1].toFixed(1)}L${p150[0].toFixed(1)} ${p150[1].toFixed(1)}`, stroke: COL.dim, 'stroke-width': 2, 'stroke-dasharray': '5 6' }));
+  dg.append(mk('circle', { cx: p30[0].toFixed(1), cy: p30[1].toFixed(1), r: 8, fill: CS, stroke: COL.board, 'stroke-width': 2 }));
+  dg.append(mk('circle', { cx: p150[0].toFixed(1), cy: p150[1].toFixed(1), r: 8, fill: CT, stroke: COL.board, 'stroke-width': 2 }));
+  tw(dg, { o: 1 }, m('idea', .4), .6);
+  const l30 = T(scene, '30°', { x: p30[0] + 22, y: p30[1] + 6, size: 26, fill: CS, anchor: 'start', o: 0 });
+  const l150 = T(scene, '150°', { x: p150[0] - 22, y: p150[1] + 6, size: 26, fill: CT, anchor: 'end', o: 0 });
+  const lsym = T(scene, '关于 y 轴对称', { x: cx, y: cy - r - 56, size: 26, fill: CT, anchor: 'middle', o: 0 });
+  pop(l30, m('idea', 1.0)); pop(l150, m('idea', 1.2)); pop(lsym, m('idea', 1.5));
+  extras.push(dg, l30, l150, lsym);
+
+  const idea = T(scene, '会用对称 —— 任意角都能化成锐角来求', { x: 800, y: 800, size: 32, fill: COL.task, anchor: 'middle', o: 0 });
+  pop(idea, m('idea', 2.0));
+  extras.push(idea);
+
+  [g, ...extras].forEach(e => hide(e, D - .8, .7));
+}],
+
+// 2. 方法：对称法 ----------------------------------------------------------
+['method', '对称法', (m) => {
+  const p = panel(0);
+  header(p, '点 P 的坐标，就是角的名字', 0);
+
+  const cx = 430, cy = 540, r = 170;
+  ucDgm(p, cx, cy, r);
+  ptAt(p, cx, cy, r, 50, CS, m('p'), 'P');
+  const rad = 50 * PI / 180;
+  const px = cx + r * Math.cos(rad), py = cy - r * Math.sin(rad);
+  // 投影虚线 + 坐标标签
+  const proj = G(p, { o: 0 });
+  proj.append(mk('path', { d: `M${px.toFixed(1)} ${py.toFixed(1)}V${cy}`, stroke: CS, 'stroke-width': 1.5, 'stroke-dasharray': '4 6', 'stroke-opacity': .7 }));
+  proj.append(mk('path', { d: `M${px.toFixed(1)} ${py.toFixed(1)}H${cx}`, stroke: CS, 'stroke-width': 1.5, 'stroke-dasharray': '4 6', 'stroke-opacity': .7 }));
+  tw(proj, { o: 1 }, m('p', .5), .4);
+  const lc = T(p, 'cos α', { x: (px + cx) / 2, y: cy + 34, size: 24, fill: CS, anchor: 'middle', o: 0 });
+  const ls = T(p, 'sin α', { x: cx - 30, y: (py + cy) / 2, size: 24, fill: CS, anchor: 'end', o: 0 });
+  pop(lc, m('p', .8)); pop(ls, m('p', 1.0));
+
+  // 三个对称点
+  ptAt(p, cx, cy, r, -50, CC, m('sym', .3), '−α');
+  ptAt(p, cx, cy, r, 130, CT, m('sym', 1.5), 'π−α');
+  ptAt(p, cx, cy, r, 230, COL.task, m('sym', 2.7), 'π+α');
+
+  [['−α —— 关于 x 轴对称', CC, m('sym', .3)],
+   ['π−α —— 关于 y 轴对称', CT, m('sym', 1.5)],
+   ['π+α —— 关于原点对称', COL.task, m('sym', 2.7)]].forEach(([s, color, t0], i) => {
+    const c = chipG(p, [s], 1090, 380 + i * 100, color, 28);
+    tw(c, { o: 1, s: 1 }, t0, .5, back);
+  });
+
+  const read = chipG(p, ['读出对称点的坐标 —— 就是新角的 sin、cos'], 800, 800, COL.task, 30);
+  tw(read, { o: 1, s: 1 }, m('read'), .5, back);
+}],
+
+// 3. 公式一：负角（x 轴对称） ----------------------------------------------
+['f1', '公式一 · 负角', (m) => {
+  const p = panel(0);
+  header(p, '公式一 —— 负角：关于 x 轴对称', 0);
+
+  const cx = 380, cy = 540, r = 145;
+  ucDgm(p, cx, cy, r);
+  ptAt(p, cx, cy, r, 40, CS, m('name', .4), 'α');
+  ptAt(p, cx, cy, r, -40, COL.bad, m('name', 1.0), '−α');
+  const mir = T(p, 'x 轴是对称轴：横坐标不变 · 纵坐标变号', { x: 380, y: 780, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
+  pop(mir, m('name', 1.6));
+
+  const nm = chipG(p, ['公式一 · −α'], 1040, 292, CS, 32);
+  tw(nm, { o: 1, s: 1 }, m('name'), .4, back);
+  formula(p, ['sin(−α) = −sin α'], 1040, 392, 36, COL.chalk, m('f1a'));
+  formula(p, ['cos(−α) = cos α'], 1040, 468, 36, COL.chalk, m('f1a', .7));
+  formula(p, ['tan(−α) = −tan α'], 1040, 544, 36, COL.chalk, m('f1a', 1.4));
+  const ex = chipG(p, ['sin(−30°) = −sin 30° = −1/2'], 1040, 668, COL.task, 30);
+  tw(ex, { o: 1, s: 1 }, m('ex'), .5, back);
+}],
+
+// 4. 公式二：π + α（原点对称） ---------------------------------------------
+['f2', '公式二 · π + α', (m) => {
+  const p = panel(0);
+  header(p, '公式二 —— π + α：关于原点对称', 0);
+
+  const cx = 380, cy = 540, r = 145;
+  ucDgm(p, cx, cy, r);
+  ptAt(p, cx, cy, r, 40, CS, m('name2', .4), 'α');
+  ptAt(p, cx, cy, r, 220, CT, m('name2', 1.0), 'π+α');
+  const mir = T(p, '原点是对称中心：两个坐标都变号', { x: 380, y: 780, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
+  pop(mir, m('name2', 1.6));
+
+  const nm = chipG(p, ['公式二 · π + α'], 1040, 292, CT, 32);
+  tw(nm, { o: 1, s: 1 }, m('name2'), .4, back);
+  formula(p, ['sin(π + α) = −sin α'], 1040, 392, 36, COL.chalk, m('f2a'));
+  formula(p, ['cos(π + α) = −cos α'], 1040, 468, 36, COL.chalk, m('f2a', .7));
+  formula(p, ['tan(π + α) = tan α'], 1040, 544, 36, COL.chalk, m('f2a', 1.4));
+  const ex = chipG(p, ['cos 210° = −cos 30° = −√3/2'], 1040, 668, COL.task, 30);
+  tw(ex, { o: 1, s: 1 }, m('ex2'), .5, back);
+}],
+
+// 5. 公式三：π − α（y 轴对称） ---------------------------------------------
+['f3', '公式三 · π − α', (m) => {
+  const p = panel(0);
+  header(p, '公式三 —— π − α：关于 y 轴对称', 0);
+
+  const cx = 380, cy = 540, r = 145;
+  ucDgm(p, cx, cy, r);
+  ptAt(p, cx, cy, r, 40, CS, m('name3', .4), 'α');
+  ptAt(p, cx, cy, r, 140, CT, m('name3', 1.0), 'π−α');
+  const mir = T(p, 'y 轴是对称轴：x 变号 · y 不变', { x: 380, y: 780, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
+  pop(mir, m('name3', 1.6));
+
+  const nm = chipG(p, ['公式三 · π − α'], 1040, 292, CT, 32);
+  tw(nm, { o: 1, s: 1 }, m('name3'), .4, back);
+  formula(p, ['sin(π − α) = sin α'], 1040, 392, 36, COL.chalk, m('f3a'));
+  formula(p, ['cos(π − α) = −cos α'], 1040, 468, 36, COL.chalk, m('f3a', .8));
+  const ex = chipG(p, ['sin 150° = sin 30° = 1/2'], 1040, 588, COL.task, 30);
+  tw(ex, { o: 1, s: 1 }, m('ex3'), .5, back);
+  const back2 = T(p, '开头那道题 —— 解决了', { x: 1040, y: 688, size: 28, fill: CS, anchor: 'middle', o: 0 });
+  pop(back2, m('ex3', 1.2));
+}],
+
+// 6. 公式四：π/2 ± α（互余） ------------------------------------------------
+['f4', '公式四 · π/2 ± α', (m) => {
+  const p = panel(0);
+  header(p, '公式四 —— π/2 ± α：互余的角', 0);
+
+  const cx = 380, cy = 540, r = 145;
+  ucDgm(p, cx, cy, r);
+  // y = x 对称线（虚线）
+  const d = r * Math.cos(45 * PI / 180);
+  const ml = G(p, { o: 0 });
+  ml.append(mk('path', { d: `M${cx - d} ${cy + d}L${cx + d} ${cy - d}`, stroke: COL.task, 'stroke-width': 2.5, 'stroke-dasharray': '8 8', 'stroke-opacity': .8 }));
+  tw(ml, { o: 1 }, m('name4', .4), .4);
+  ptAt(p, cx, cy, r, 35, CS, m('name4', .8), 'α');
+  ptAt(p, cx, cy, r, 55, CT, m('name4', 1.3), 'π/2−α');
+
+  const nm = chipG(p, ['公式四 · π/2 ± α'], 1040, 292, COL.task, 32);
+  tw(nm, { o: 1, s: 1 }, m('name4'), .4, back);
+  formula(p, ['sin(π/2 − α) = cos α'], 1040, 392, 36, COL.chalk, m('f4a'));
+  formula(p, ['cos(π/2 − α) = sin α'], 1040, 468, 36, COL.chalk, m('f4a', .7));
+  formula(p, ['sin(π/2 + α) = cos α'], 1040, 544, 36, COL.chalk, m('f4a', 1.4));
+  const mn = chipG(p, ['见到 π/2，函数名改变：sin ↔ cos'], 1040, 668, COL.task, 28);
+  tw(mn, { o: 1, s: 1 }, m('mn'), .5, back);
+  const sgn = T(p, '符号 —— 看原来角在第几象限', { x: 1040, y: 760, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
+  pop(sgn, m('mn', .8));
+}],
+
+// 7. 步骤：任意角 -> 锐角 ----------------------------------------------------
+['apply', '化简步骤', (m) => {
+  const p = panel(0);
+  header(p, '求任意角的值 —— 三步走', 0);
+
+  const boxes = [
+    ['任意角', CS], ['0 到 2π 之间', CC], ['用公式二 · 三 · 四', CT], ['锐角', COL.task],
+  ];
+  const cx = [250, 620, 990, 1360], y = 420;
+  boxes.forEach(([s, color], i) => stepBox(p, cx[i], y, 280, [s], color, m('step', i * .6)));
+  arrowH(p, cx[0] + 145, cx[1] - 145, y, COL.dim, m('step', .6), '公式一 · ±2kπ');
+  arrowH(p, cx[1] + 145, cx[2] - 145, y, COL.dim, m('step', 1.8), '比 2π 大的先减');
+  arrowH(p, cx[2] + 145, cx[3] - 145, y, COL.dim, m('step', 3.0), '化到锐角');
+
+  formula(p, ['sin 225° = sin(180° + 45°) = −sin 45° = −√2/2'], 800, 610, 34, CS, m('ex4'));
+  const warn = chipG(p, ['先化到锐角，再查特殊角的值'], 800, 740, COL.bad, 30);
+  tw(warn, { o: 1, s: 1 }, m('warn'), .5, back);
+}],
+
+// 8. 随堂检测 ----------------------------------------------------------------
+['q1', '随堂检测', (m) => {
+  const p = panel(0);
+  header(p, '随堂检测', 0);
+  formula(p, ['sin(π − α) = ?'], 800, 400, 52, COL.chalk, m('go', .1));
+  const t = T(p, '想一想：π − α 的终边和 α 关于什么对称？', { x: 800, y: 480, size: 28, fill: COL.dim, anchor: 'middle', o: 0 });
+  pop(t, m('go', .5));
+}, {
+  ask: done => quiz(BAND, [{
+    id: 'c-f3-sin',
+    prompt: ['sin(π − α) 等于'],
+    build: choice(['sin α', '−sin α', 'cos α', '−cos α'], 0,
+      'π − α 关于 y 轴对称，y 坐标不变 —— sin(π − α) = sin α。',
+      [null,
+       'y 坐标不变，只有 x 坐标（cos）变号。',
+       '函数名不变 —— sin 还是 sin。',
+       '符号和函数名都错了 —— 只有 sin α。'])
+  }], done)
+}],
+
+// 9. 章末练习 ----------------------------------------------------------------
+['final1', '章末练习', () => {
+  panel(0);
+}, {
+  ask: done => quiz(SCREEN, [
+    { id: 'p-f1-cos', prompt: ['cos(−π/3) 等于多少？填一填（写成分数）。'],
+      build: blanks([{
+        parts: ['cos(−π/3) = ', { box: '1/2' }],
+        hint: '公式一：cos(−α) = cos α。',
+        why: 'cos(−π/3) = cos π/3 = 1/2。' }]) },
+    { id: 'p-f2-210', prompt: ['cos 210° 等于'],
+      build: choice(['√3/2', '−√3/2', '1/2', '−1/2'], 1,
+        '210° = 180° + 30° → cos(π + α) = −cos α → −√3/2。',
+        ['忘了 π + α 要变号 —— 这是 cos 30° 的值。',
+         null,
+         '1/2 是 cos 60° —— 特殊角记混了。',
+         '符号对了，数值错了 —— 应是 √3/2。']) },
+  ], done, '章末练习')
+}],
+
+// 10. 结束 --------------------------------------------------------------------
+['finish', '完成', () => {
+  panel(0);
+}, { ask: finishCard }],
+
+];
+
+boot();
+</script>
+
+<script>
+// blog 集成：悬浮「返回站点主页」胶囊。ch05 页面骨架由引擎构建，这里只追加一个链接。
+(function () {
+  function add() {
+    if (document.getElementById('pmBack')) return;
+    var a = document.createElement('a');
+    a.id = 'pmBack';
+    a.href = '../../';
+    a.textContent = '← 返回站点主页';
+    a.title = '返回站点主页';
+    a.setAttribute('style', 'position:fixed;top:10px;left:12px;z-index:9999;padding:6px 12px;'
+      + 'border-radius:999px;background:rgba(22,33,29,.82);color:#e8e3d5;'
+      + 'font:500 13px/1.4 system-ui,sans-serif;text-decoration:none');
+    document.body.appendChild(a);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add);
+  else add();
+})();
+</script>
+</body>
+</html>

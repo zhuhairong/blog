@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第四章 · 任意角与弧度制</title>
+<link rel="stylesheet" href="../lib/engine.css">
+<link rel="expect" href="#bar" blocking="render"><!-- hold the first frame until the player exists, so the page transition can run -->
+</head>
+<body>
+<script src="../lib/engine.js"></script>
+<script src="../lib/math.js"></script>
+<script src="audio/zh/timings.js"></script>
+<script>
+/* ------------------------------------------------------------------ *
+ *  第四章 · 任意角与弧度制                                              *
+ *  线索：旋转现象 -> 正角/负角/零角/终边 -> 1 弧度定义 -> 2π 与 π       *
+ *        -> 互化 -> 弧长扇形公式 -> 例题 -> 象限符号 -> 检测 -> 练习    *
+ * ------------------------------------------------------------------ */
+
+const CHAPTER = { number: 4, title: '任意角与弧度制', minutes: 3, language: 'zh', next: '../ch05/' };
+
+const CS = COL.nat;    // 主色（正角 / 弧长）
+const CC = COL.whole;  // 对比色
+const CT = COL.int;    // 强调色（扇形 / 口诀）
+
+/* ---------- 小工具（沿用第二、三章） ---------- */
+
+// 带底板的公式贴片（居中于 x,y 基线）
+const chipG = (p, parts, x, y, color, size = 34) => {
+  const g = G(p, { x, y, o: 0, s: .6 });
+  const w = mathW(parts, size) + 44;
+  g.append(mk('rect', { x: -w / 2, y: -size - 14, width: w, height: size + 36, rx: 14,
+                        fill: color, 'fill-opacity': .12, stroke: color, 'stroke-width': 1.5 }));
+  M(g, parts, { x: 0, y: 0, size, anchor: 'middle' });
+  return g;
+};
+
+// 独立公式：G 定位 + M 渲染
+const formula = (p, parts, x, y, size, color, t0) => {
+  const g = G(p, { x, y, o: 0 });
+  M(g, parts, { x: 0, y: 0, size, anchor: 'middle' });
+  g.setAttribute('fill', color || COL.chalk);
+  pop(g, t0);
+  return g;
+};
+
+const PI = Math.PI;
+
+// 直角坐标十字（带箭头）
+const crossAxes = (p, cx, cy, s = 220) => {
+  const g = G(p, { o: 0 });
+  g.append(mk('path', { d: `M${cx - s} ${cy}H${cx + s}`, stroke: COL.dim, 'stroke-width': 2.5, fill: 'none' }));
+  g.append(mk('path', { d: `M${cx} ${cy - s}V${cy + s}`, stroke: COL.dim, 'stroke-width': 2.5, fill: 'none' }));
+  g.append(mk('path', { d: `M${cx + s - 12} ${cy - 8}L${cx + s} ${cy}L${cx + s - 12} ${cy + 8}Z`, fill: COL.dim }));
+  g.append(mk('path', { d: `M${cx - 8} ${cy - s + 12}L${cx} ${cy - s}L${cx + 8} ${cy - s + 12}Z`, fill: COL.dim }));
+  T(g, 'x', { x: cx + s - 6, y: cy + 30, size: 24, fill: COL.dim, anchor: 'end' });
+  T(g, 'y', { x: cx + 18, y: cy - s + 16, size: 24, fill: COL.dim });
+  tw(g, { o: 1 }, .15, .4);
+  return g;
+};
+
+// 从原点出发的射线（deg 为视觉角度，逆时针为正）
+const rayAt = (p, cx, cy, deg, color, t0, len = 190) => {
+  const rad = deg * PI / 180;
+  const x2 = cx + len * Math.cos(rad), y2 = cy - len * Math.sin(rad);
+  const g = G(p, { o: 0 });
+  g.append(mk('path', { d: `M${cx} ${cy}L${x2.toFixed(1)} ${y2.toFixed(1)}`, stroke: color, 'stroke-width': 5, 'stroke-linecap': 'round', fill: 'none' }));
+  const a = Math.atan2(y2 - cy, x2 - cx), h = 15;
+  g.append(mk('path', { d: `M${x2.toFixed(1)} ${y2.toFixed(1)}L${(x2 - h * Math.cos(a - .38)).toFixed(1)} ${(y2 - h * Math.sin(a - .38)).toFixed(1)}L${(x2 - h * Math.cos(a + .38)).toFixed(1)} ${(y2 - h * Math.sin(a + .38)).toFixed(1)}Z`, fill: color }));
+  tw(g, { o: 1 }, t0, .45);
+  return g;
+};
+
+// 虚线旋转弧（a0 -> a1，度，视觉逆时针为正）
+const angArc = (p, cx, cy, r, a0, a1, color, t0, dur = .9) => {
+  const P = a => [cx + r * Math.cos(a * PI / 180), cy - r * Math.sin(a * PI / 180)];
+  const [x0, y0] = P(a0), [x1, y1] = P(a1);
+  const large = Math.abs(a1 - a0) > 180 ? 1 : 0;
+  const sweep = a1 > a0 ? 0 : 1;
+  const e = path(p, `M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 ${large} ${sweep} ${x1.toFixed(1)} ${y1.toFixed(1)}`,
+    { stroke: color, 'stroke-width': 3, fill: 'none', 'stroke-dasharray': '6 7' }, { d: 0 });
+  draw(e, t0, dur);
+  return e;
+};
+
+/* ---------- 节拍 ---------- */
+
+const BEATS = [
+
+// 1. 引入：生活里的旋转 ------------------------------------------------
+['intro', '任意角与弧度制', (m, D) => {
+  const g = S.title = G(scene, { o: 0, y: 26 });
+  T(g, '第四章 · 三角函数', { x: 800, y: 286, size: 30, fill: COL.dim, anchor: 'middle' });
+  T(g, '任意角与弧度制', { x: 800, y: 392, size: 56, weight: 600, anchor: 'middle' });
+  tw(g, { o: 1, y: 0 }, .2, 1.1, out);
+
+  const cards = [
+    { cx: 340, em: '🎡 摩天轮 · 转了一圈又一圈', color: CS },
+    { cx: 800, em: '🕰️ 钟摆 · 摆来摆去', color: CC },
+    { cx: 1260, em: '🌍 地球 · 公转一圈 360°', color: CT },
+  ];
+  const extras = [];
+  cards.forEach(({ cx, em, color }, i) => {
+    const cg = G(scene, { o: 0 });
+    cg.append(mk('rect', { x: cx - 210, y: 478, width: 420, height: 130, rx: 16,
+                           fill: color, 'fill-opacity': .07, stroke: color, 'stroke-opacity': .35 }));
+    T(cg, em, { x: cx, y: 556, size: 30, fill: COL.chalk, anchor: 'middle' });
+    pop(cg, m('need', i * .35));
+    extras.push(cg);
+  });
+
+  const q = T(scene, '360° 还够描述这些转法吗？—— 把角推广！', { x: 800, y: 700, size: 32, fill: COL.task, anchor: 'middle', o: 0 });
+  pop(q, m('need', 1.6));
+  extras.push(q);
+
+  // intro 挂在 scene 上、不随 panel() 自动回收 —— 拍末淡出（同第一、三章）
+  [g, ...extras].forEach(e => hide(e, D - .8, .7));
+}],
+
+// 2. 任意角：正角 · 负角 · 零角 · 终边相同 ------------------------------
+['arbitrary', '任意角', (m) => {
+  const p = panel(0);
+  header(p, '角可以任意大 —— 正角 · 负角 · 零角', 0);
+
+  // 三幅小图
+  crossAxes(p, 380, 520, 190);
+  crossAxes(p, 800, 520, 190);
+  crossAxes(p, 1220, 520, 190);
+
+  rayAt(p, 380, 520, 120, CS, m('pos'), 175);
+  angArc(p, 380, 520, 62, 0, 120, CS, m('pos', .3));
+  const lp = T(p, '正角 · 逆时针旋转', { x: 380, y: 760, size: 28, fill: CS, anchor: 'middle', o: 0 });
+  pop(lp, m('pos', .6));
+  const l120 = T(p, '120°', { x: 262, y: 316, size: 26, fill: CS, anchor: 'middle', o: 0 });
+  pop(l120, m('pos', .6));
+
+  rayAt(p, 800, 520, -60, COL.bad, m('neg'), 175);
+  angArc(p, 800, 520, 62, 0, -60, COL.bad, m('neg', .3));
+  const ln = T(p, '负角 · 顺时针旋转', { x: 800, y: 760, size: 28, fill: COL.bad, anchor: 'middle', o: 0 });
+  pop(ln, m('neg', .6));
+  const lm60 = T(p, '−60°', { x: 926, y: 700, size: 26, fill: COL.bad, anchor: 'middle', o: 0 });
+  pop(lm60, m('neg', .6));
+
+  rayAt(p, 1220, 520, 0, COL.dim, m('zero'), .1, 175);
+  const lz = T(p, '零角 · 不旋转', { x: 1220, y: 760, size: 28, fill: COL.dim, anchor: 'middle', o: 0 });
+  pop(lz, m('zero', .4));
+
+  // 终边相同：30° 与 390°
+  const ccx = 260, ccy = 838, cr = 52;
+  const cwr = G(p, { o: 0 });
+  cwr.append(mk('circle', { cx: ccx, cy: ccy, r: cr, fill: 'none', stroke: COL.dim, 'stroke-width': 2, 'stroke-opacity': .6 }));
+  cwr.append(mk('path', { d: `M${ccx - cr - 14} ${ccy}H${ccx + cr + 14}`, stroke: COL.dim, 'stroke-width': 2, 'stroke-opacity': .6 }));
+  tw(cwr, { o: 1 }, m('coterm', .2), .4);
+  rayAt(p, ccx, ccy, 30, CT, m('coterm', .5), 66);
+  angArc(p, ccx, ccy, 40, 30, 388, CT, m('coterm', .8), 1.2);
+  const ct1 = chipG(p, ['390° = 30° + 360° —— 终边相同的角'], 900, 852, CT, 30);
+  tw(ct1, { o: 1, s: 1 }, m('coterm', 1.8), .5, back);
+}],
+
+// 3. 弧度制：1 弧度 = 弧长等于半径 --------------------------------------
+['radian', '弧度制', (m) => {
+  const p = panel(0);
+  header(p, '弧度制 —— 让弧长自己说话', 0);
+
+  const why = T(p, '360 等份是人为的 —— 弧度让角自己说话', { x: 800, y: 252, size: 30, fill: COL.chalk, anchor: 'middle', o: 0 });
+  pop(why, m('why'));
+
+  // 图一：1 弧度扇形（≈57.3°）
+  const c1x = 400, c1y = 560, r1 = 150, a1 = 57.3;
+  const g1 = G(p, { o: 0 });
+  const P1 = [c1x + r1 * Math.cos(a1 * PI / 180), c1y - r1 * Math.sin(a1 * PI / 180)];
+  g1.append(mk('circle', { cx: c1x, cy: c1y, r: r1, fill: 'none', stroke: COL.dim, 'stroke-width': 2, 'stroke-opacity': .5 }));
+  g1.append(mk('path', { d: `M${c1x} ${c1y}L${c1x + r1} ${c1y}`, stroke: COL.dim, 'stroke-width': 3 }));
+  g1.append(mk('path', { d: `M${c1x} ${c1y}L${P1[0].toFixed(1)} ${P1[1].toFixed(1)}`, stroke: COL.dim, 'stroke-width': 3 }));
+  g1.append(mk('path', { d: `M${c1x + r1} ${c1y}A${r1} ${r1} 0 0 0 ${P1[0].toFixed(1)} ${P1[1].toFixed(1)}`, stroke: CS, 'stroke-width': 7, fill: 'none', 'stroke-linecap': 'round' }));
+  tw(g1, { o: 1 }, m('def'), .5);
+  const t1r = T(p, 'r', { x: c1x + r1 / 2 + 14, y: c1y + 34, size: 28, fill: COL.chalk, anchor: 'middle', o: 0 });
+  const t2r = T(p, 'r', { x: P1[0] / 2 + c1x / 2 + 16, y: P1[1] / 2 + c1y / 2 + 8, size: 28, fill: COL.chalk, anchor: 'middle', o: 0 });
+  const tarc = T(p, '弧长 = r', { x: c1x + r1 + 78, y: c1y - 46, size: 26, fill: CS, anchor: 'middle', o: 0 });
+  pop(t1r, m('def', .5)); pop(t2r, m('def', .7)); pop(tarc, m('def', .9));
+  const c1chip = chipG(p, ['1 弧度 ≈ 57.3°'], 400, 800, CS, 30);
+  tw(c1chip, { o: 1, s: 1 }, m('def', 1.4), .5, back);
+
+  // 图二：整圈 = 2π
+  const c2x = 820, c2y = 560, r2 = 130;
+  const g2 = G(p, { o: 0 });
+  g2.append(mk('circle', { cx: c2x, cy: c2y, r: r2, fill: 'none', stroke: CC, 'stroke-width': 5 }));
+  g2.append(mk('path', { d: `M${c2x} ${c2y}L${c2x + r2} ${c2y}`, stroke: COL.dim, 'stroke-width': 3 }));
+  g2.append(mk('path', { d: `M${c2x} ${c2y - r2 / 2}H${c2x + 26}`, stroke: CC, 'stroke-width': 3 }));
+  tw(g2, { o: 1 }, m('full'), .5);
+  const c2chip = chipG(p, ['整圈弧长 = 2πr → 360° = 2π'], 820, 800, CC, 30);
+  tw(c2chip, { o: 1, s: 1 }, m('full', .9), .5, back);
+
+  // 图三：半圈 = π
+  const c3x = 1230, c3y = 560, r3 = 110;
+  const g3 = G(p, { o: 0 });
+  g3.append(mk('path', { d: `M${c3x - r3} ${c3y}A${r3} ${r3} 0 0 1 ${c3x + r3} ${c3y}`, stroke: CT, 'stroke-width': 6, fill: 'none', 'stroke-linecap': 'round' }));
+  g3.append(mk('path', { d: `M${c3x - r3} ${c3y}H${c3x + r3}`, stroke: COL.dim, 'stroke-width': 3 }));
+  tw(g3, { o: 1 }, m('half'), .5);
+  const c3chip = chipG(p, ['半圈 → 180° = π'], 1230, 800, CT, 30);
+  tw(c3chip, { o: 1, s: 1 }, m('half', .9), .5, back);
+  const eq = chipG(p, ['180° = π 弧度'], 820, 330, COL.task, 44);
+  tw(eq, { o: 1, s: 1 }, m('half', 1.6), .5, back);
+}],
+
+// 4. 互化：特殊角对照表 -------------------------------------------------
+['convert', '角度 ↔ 弧度', (m) => {
+  const p = panel(0);
+  header(p, '互化：除以 180，乘 π', 0);
+
+  const rule = chipG(p, ['度数 ÷ 180 × π = 弧度数'], 800, 306, COL.task, 34);
+  tw(rule, { o: 1, s: 1 }, m('rule'), .5, back);
+
+  const rows = [
+    ['30°', 'π/6', 'ex1'], ['45°', 'π/4', 'ex2'], ['60°', 'π/3', 'ex3'], ['90°', 'π/2', 'ex4'],
+    ['180°', 'π', null], ['270°', '3π/2', null], ['360°', '2π', null],
+  ];
+  rows.forEach(([deg, rad, mark], i) => {
+    const y = 396 + i * 58;
+    const color = mark ? COL.task : COL.dim;
+    const t0 = mark ? m(mark) : m('ex4', .9 + i * .15);
+    const gd = T(p, deg, { x: 620, y, size: 30, fill: color, anchor: 'middle', o: 0 });
+    const ga = T(p, '→', { x: 730, y, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
+    const gr = T(p, rad, { x: 850, y, size: 32, fill: color, anchor: 'middle', o: 0 });
+    [gd, ga, gr].forEach(e => pop(e, t0));
+  });
+
+  // 收束：图象的横轴
+  const mem = T(p, '背成 π 的分数 —— 以后三角函数图象的横轴，标的全是它们', { x: 800, y: 806, size: 28, fill: COL.chalk, anchor: 'middle', o: 0 });
+  pop(mem, m('mem'));
+  const ax = T(p, '0 · π/6 · π/3 · π/2 · π · 3π/2 · 2π', { x: 800, y: 856, size: 30, fill: CT, anchor: 'middle', o: 0 });
+  pop(ax, m('mem', .6));
+}],
+
+// 5. 弧长与扇形面积公式 --------------------------------------------------
+['arc', '弧长与扇形面积', (m) => {
+  const p = panel(0);
+  header(p, '弧度制下，公式最干净', 0);
+
+  const cx = 460, cy = 540, r = 160, a = 110;
+  const rad = a * PI / 180;
+  const P0 = [cx + r, cy];
+  const P1 = [cx + r * Math.cos(rad), cy - r * Math.sin(rad)];
+  const g = G(p, { o: 0 });
+  g.append(mk('circle', { cx, cy, r, fill: 'none', stroke: COL.dim, 'stroke-width': 2.5, 'stroke-opacity': .6 }));
+  g.append(mk('path', { d: `M${cx} ${cy}L${P0[0]} ${P0[1]}`, stroke: COL.chalk, 'stroke-width': 3.5 }));
+  g.append(mk('path', { d: `M${cx} ${cy}L${P1[0].toFixed(1)} ${P1[1].toFixed(1)}`, stroke: COL.chalk, 'stroke-width': 3.5 }));
+  const fillG = G(g, { o: 0 });
+  fillG.append(mk('path', { d: `M${cx} ${cy}L${P0[0]} ${P0[1]}A${r} ${r} 0 ${a > 180 ? 1 : 0} 0 ${P1[0].toFixed(1)} ${P1[1].toFixed(1)}Z`,
+    fill: CT, 'fill-opacity': .16 }));
+  const arcG = G(g, { o: 0 });
+  arcG.append(mk('path', { d: `M${P0[0]} ${P0[1]}A${r} ${r} 0 ${a > 180 ? 1 : 0} 0 ${P1[0].toFixed(1)} ${P1[1].toFixed(1)}`,
+    stroke: CS, 'stroke-width': 8, fill: 'none', 'stroke-linecap': 'round' }));
+  tw(g, { o: 1 }, m('formula'), .5);
+
+  const tA = T(p, 'α', { x: cx + (r + 34) * Math.cos(rad / 2), y: cy - (r + 34) * Math.sin(rad / 2) + 8, size: 30, fill: COL.chalk, anchor: 'middle', o: 0 });
+  const tR1 = T(p, 'r', { x: cx + r / 2, y: cy + 36, size: 28, fill: COL.dim, anchor: 'middle', o: 0 });
+  const tR2 = T(p, 'r', { x: cx + r * .72 * Math.cos(rad) - 22, y: cy - r * .72 * Math.sin(rad), size: 28, fill: COL.dim, anchor: 'middle', o: 0 });
+  const tL = T(p, 'l', { x: cx + (r + 40) * Math.cos(rad * .28), y: cy - (r + 40) * Math.sin(rad * .28), size: 30, fill: CS, anchor: 'middle', o: 0 });
+  pop(tA, m('formula', .5)); pop(tR1, m('formula', .7)); pop(tR2, m('formula', .9));
+
+  const cF = chipG(p, ['圆心角 α（弧度）· 半径 r'], 1130, 330, COL.dim, 28);
+  tw(cF, { o: 1, s: 1 }, m('formula', 1.2), .5, back);
+  const cL = chipG(p, ['弧长  l = α · r'], 1130, 456, CS, 44);
+  tw(cL, { o: 1, s: 1 }, m('l'), .5, back);
+  tw(arcG, { o: 1 }, m('l', .1), .6);
+  pop(tL, m('l', .3));
+  const cS = chipG(p, ['扇形面积  S = ½·l·r = ½·α·r²'], 1130, 600, CT, 40);
+  tw(cS, { o: 1, s: 1 }, m('s'), .5, back);
+  tw(fillG, { o: 1 }, m('s', .4), .6);
+}],
+
+// 6. 例题 ----------------------------------------------------------------
+['example', '例题', (m) => {
+  const p = panel(0);
+  header(p, '例题：扇形的弧长与面积', 0);
+
+  // 左侧小扇形：r=120，α=60°
+  const cx = 380, cy = 560, r = 130;
+  const rad = 60 * PI / 180;
+  const P1 = [cx + r * Math.cos(rad), cy - r * Math.sin(rad)];
+  const g = G(p, { o: 0 });
+  g.append(mk('path', { d: `M${cx} ${cy}L${cx + r} ${cy}A${r} ${r} 0 0 0 ${P1[0].toFixed(1)} ${P1[1].toFixed(1)}Z`,
+    fill: CS, 'fill-opacity': .1, stroke: COL.dim, 'stroke-width': 2 }));
+  g.append(mk('path', { d: `M${cx + r} ${cy}A${r} ${r} 0 0 0 ${P1[0].toFixed(1)} ${P1[1].toFixed(1)}`, stroke: CS, 'stroke-width': 6, fill: 'none' }));
+  tw(g, { o: 1 }, m('q'), .5);
+  const tA = T(p, 'α = π/3', { x: cx + (r + 44) * Math.cos(rad / 2), y: cy - (r + 44) * Math.sin(rad / 2) + 8, size: 26, fill: CS, anchor: 'middle', o: 0 });
+  const tR = T(p, 'r = 2 cm', { x: cx + r / 2 + 10, y: cy + 38, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
+  pop(tA, m('q', .4)); pop(tR, m('q', .6));
+
+  // 右侧：题目 + 两步解答
+  const cQ = chipG(p, ['r = 2 cm · α = π/3 —— 求弧长 l 和面积 S'], 1030, 320, COL.chalk, 30);
+  tw(cQ, { o: 1, s: 1 }, m('q', .9), .5, back);
+  formula(p, ['l = α·r = (π/3) × 2 = 2π/3 (cm)'], 1030, 430, 34, CS, m('sol1'));
+  formula(p, ['S = ½·α·r² = ½ × (π/3) × 2² = 2π/3 (cm²)'], 1030, 530, 32, CT, m('sol2'));
+  const ans = chipG(p, ['l = 2π/3 cm · S = 2π/3 cm²'], 1030, 640, COL.task, 34);
+  tw(ans, { o: 1, s: 1 }, m('sol2', 1.6), .5, back);
+  const warn = chipG(p, ['注意：公式里的 α 必须用弧度！'], 1030, 750, COL.bad, 30);
+  tw(warn, { o: 1, s: 1 }, m('note'), .5, back);
+}],
+
+// 7. 象限符号 -------------------------------------------------------------
+['sign', '象限符号', (m) => {
+  const p = panel(0);
+  header(p, '三角值的符号 —— 回到单位圆', 0);
+
+  const cx = 800, cy = 530, r = 175;
+  const g = G(p, { o: 0 });
+  g.append(mk('circle', { cx, cy, r, fill: 'none', stroke: COL.dim, 'stroke-width': 2.5, 'stroke-opacity': .7 }));
+  g.append(mk('path', { d: `M${cx - r - 60} ${cy}H${cx + r + 60}`, stroke: COL.dim, 'stroke-width': 2.5 }));
+  g.append(mk('path', { d: `M${cx} ${cy - r - 60}V${cy + r + 60}`, stroke: COL.dim, 'stroke-width': 2.5 }));
+  tw(g, { o: 1 }, m('quad'), .5);
+
+  const rule = T(p, '点 P 的纵坐标 = sin · 横坐标 = cos', { x: 800, y: 244, size: 30, fill: COL.chalk, anchor: 'middle', o: 0 });
+  pop(rule, m('rule2'));
+
+  const q1b = chipG(p, ['第一象限  sin ＋ · cos ＋'], 1050, 372, CS, 28);
+  tw(q1b, { o: 1, s: 1 }, m('q1s'), .5, back);
+  const q2b = chipG(p, ['第二象限  sin ＋ · cos −'], 550, 372, COL.chalk, 28);
+  tw(q2b, { o: 1, s: 1 }, m('q2s'), .5, back);
+  const q3b = chipG(p, ['第三象限  sin − · cos −（tan ＋）'], 550, 700, COL.bad, 28);
+  tw(q3b, { o: 1, s: 1 }, m('q3s'), .5, back);
+  const q4b = chipG(p, ['第四象限  sin − · cos ＋'], 1050, 700, COL.chalk, 28);
+  tw(q4b, { o: 1, s: 1 }, m('q4s'), .5, back);
+
+  const mn = chipG(p, ['口诀：一全正 · 二正弦 · 三正切 · 四余弦'], 800, 826, COL.task, 34);
+  tw(mn, { o: 1, s: 1 }, m('mnemonic'), .5, back);
+}],
+
+// 8. 随堂检测 ----------------------------------------------------------------
+['q1', '随堂检测', (m) => {
+  const p = panel(0);
+  header(p, '随堂检测', 0);
+  formula(p, ['120° = ? 弧度'], 800, 400, 52, COL.chalk, m('go', .1));
+  const t = T(p, '用：度数 ÷ 180 × π', { x: 800, y: 480, size: 28, fill: COL.dim, anchor: 'middle', o: 0 });
+  pop(t, m('go', .5));
+}, {
+  ask: done => quiz(BAND, [{
+    id: 'c-deg2rad',
+    prompt: ['120° 等于多少弧度？'],
+    build: choice(['2π/3', '3π/4', 'π/3', '5π/6'], 0,
+      '120 ÷ 180 × π = 2π/3，选 2π/3。',
+      [null,
+       '这是 135° —— 120° 是 180° 的三分之二。',
+       '这是 60° —— 少算了一半。',
+       '这是 150°。'])
+  }], done)
+}],
+
+// 9. 章末练习 ----------------------------------------------------------------
+['final1', '章末练习', () => {
+  panel(0);
+}, {
+  ask: done => quiz(SCREEN, [
+    { id: 'p-arc-al', prompt: ['半径 3 · 弧长 6 —— 圆心角是多少弧度？填一填。'],
+      build: blanks([{
+        parts: ['α = ', { box: '2' }, ' 弧度'],
+        hint: 'α = l ÷ r。',
+        why: 'α = 6 ÷ 3 = 2 弧度。' }]) },
+    { id: 'p-q3sign', prompt: ['角 α 的终边在第三象限 —— sin α 与 cos α 的符号是'],
+      build: choice(['都为正', 'sin 正 · cos 负', 'sin 负 · cos 正', '都为负'], 3,
+        '第三象限 x < 0、y < 0，sin、cos 都是负。',
+        ['那是第一象限。',
+         '那是第二象限的 cos。',
+         '那是第四象限。',
+         null]) },
+  ], done, '章末练习')
+}],
+
+// 10. 结束 --------------------------------------------------------------------
+['finish', '完成', () => {
+  panel(0);
+}, { ask: finishCard }],
+
+];
+
+boot();
+</script>
+
+<script>
+// blog 集成：悬浮「返回站点主页」胶囊。ch04 页面骨架由引擎构建，这里只追加一个链接。
+(function () {
+  function add() {
+    if (document.getElementById('pmBack')) return;
+    var a = document.createElement('a');
+    a.id = 'pmBack';
+    a.href = '../../';
+    a.textContent = '← 返回站点主页';
+    a.title = '返回站点主页';
+    a.setAttribute('style', 'position:fixed;top:10px;left:12px;z-index:9999;padding:6px 12px;'
+      + 'border-radius:999px;background:rgba(22,33,29,.82);color:#e8e3d5;'
+      + 'font:500 13px/1.4 system-ui,sans-serif;text-decoration:none');
+    document.body.appendChild(a);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add);
+  else add();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第七章 · 解三角形</title>
+<link rel="stylesheet" href="../lib/engine.css">
+<link rel="expect" href="#bar" blocking="render"><!-- hold the first frame until the player exists, so the page transition can run -->
+</head>
+<body>
+<script src="../lib/engine.js"></script>
+<script src="../lib/math.js"></script>
+<script src="audio/zh/timings.js"></script>
+<script>
+/* ------------------------------------------------------------------ *
+ *  第七章 · 解三角形                                                    *
+ *  线索：正弦定理 -> 例题 -> 两解的陷阱 -> 余弦定理 -> 例题            *
+ *        -> 面积公式 -> 测量应用 -> 检测 -> 练习                        *
+ * ------------------------------------------------------------------ */
+
+const CHAPTER = { number: 7, title: '解三角形', minutes: 4, language: 'zh' };
+
+const CS = COL.nat;    // 正弦系
+const CC = COL.whole;  // 余弦系
+const CT = COL.int;    // 强调
+
+const PI = Math.PI;
+
+/* ---------- 小工具（沿用前几章） ---------- */
+
+const chipG = (p, parts, x, y, color, size = 34) => {
+  const g = G(p, { x, y, o: 0, s: .6 });
+  const w = mathW(parts, size) + 44;
+  g.append(mk('rect', { x: -w / 2, y: -size - 14, width: w, height: size + 36, rx: 14,
+                        fill: color, 'fill-opacity': .12, stroke: color, 'stroke-width': 1.5 }));
+  M(g, parts, { x: 0, y: 0, size, anchor: 'middle' });
+  return g;
+};
+
+const formula = (p, parts, x, y, size, color, t0) => {
+  const g = G(p, { x, y, o: 0 });
+  M(g, parts, { x: 0, y: 0, size, anchor: 'middle' });
+  g.setAttribute('fill', color || COL.chalk);
+  pop(g, t0);
+  return g;
+};
+
+// 虚线旋转弧（a0 -> a1，度，视觉逆时针为正）
+const angArc = (p, cx, cy, r, a0, a1, color, t0, dur = .9) => {
+  const P = a => [cx + r * Math.cos(a * PI / 180), cy - r * Math.sin(a * PI / 180)];
+  const [x0, y0] = P(a0), [x1, y1] = P(a1);
+  const large = Math.abs(a1 - a0) > 180 ? 1 : 0;
+  const sweep = a1 > a0 ? 0 : 1;
+  const e = path(p, `M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 ${large} ${sweep} ${x1.toFixed(1)} ${y1.toFixed(1)}`,
+    { stroke: color, 'stroke-width': 3, fill: 'none', 'stroke-dasharray': '6 7' }, { d: 0 });
+  draw(e, t0, dur);
+  return e;
+};
+
+// 通用三角形图示：A 顶点、B 左下、C 右下；a = BC, b = CA, c = AB
+const triDgm = (p, cx, cy, w, h, o = {}) => {
+  const g = G(p, { o: 0 });
+  const A = [cx, cy - h], B = [cx - w / 2, cy], C = [cx + w / 2, cy];
+  const color = o.color || COL.chalk;
+  g.append(mk('path', { d: `M${A[0]} ${A[1]}L${B[0]} ${B[1]}L${C[0]} ${C[1]}Z`,
+    fill: color, 'fill-opacity': .04, stroke: color, 'stroke-width': 3, 'stroke-linejoin': 'round' }));
+  const lab = (x, y, s, col, size = 26, anchor = 'middle') => T(g, s, { x, y, size, fill: col || color, anchor });
+  lab(A[0], A[1] - 18, 'A', COL.dim);
+  lab(B[0] - 22, B[1] + 30, 'B', COL.dim);
+  lab(C[0] + 22, C[1] + 30, 'C', COL.dim);
+  if (o.sides !== false) {
+    lab(cx - w / 4 - 26, cy - h / 2, 'c', CS, 30);
+    lab(cx + w / 4 + 26, cy - h / 2, 'b', CC, 30);
+    lab(cx, cy + 36, 'a', CT, 30);
+  }
+  tw(g, { o: 1 }, o.t0 !== undefined ? o.t0 : .2, .5);
+  return { g, A, B, C };
+};
+
+/* ---------- 节拍 ---------- */
+
+const BEATS = [
+
+// 1. 引入：解三角形 -----------------------------------------------------------
+['intro', '解三角形', (m, D) => {
+  const g = S.title = G(scene, { o: 0, y: 26 });
+  T(g, '第七章 · 三角函数', { x: 800, y: 286, size: 30, fill: COL.dim, anchor: 'middle' });
+  T(g, '解三角形 —— 两件工具走天下', { x: 800, y: 392, size: 52, weight: 600, anchor: 'middle' });
+  tw(g, { o: 1, y: 0 }, .2, 1.1, out);
+
+  const extras = [];
+  const tri = triDgm(scene, 800, 660, 380, 220, { t0: m('use', .3) });
+  extras.push(tri.g);
+
+  const c1 = chipG(scene, ['正弦定理'], 340, 520, CS, 40);
+  tw(c1, { o: 1, s: 1 }, m('use', 1.6), .5, back);
+  const c2 = chipG(scene, ['余弦定理'], 1260, 520, CT, 40);
+  tw(c2, { o: 1, s: 1 }, m('use', 2.1), .5, back);
+  extras.push(c1, c2);
+
+  const line = T(scene, '知道几条边、几个角，就能把剩下的全部求出来', { x: 800, y: 800, size: 30, fill: COL.dim, anchor: 'middle', o: 0 });
+  pop(line, m('use', 2.7));
+  extras.push(line);
+
+  [g, ...extras].forEach(e => hide(e, D - .8, .7));
+}],
+
+// 2. 正弦定理 ----------------------------------------------------------------
+['sine', '正弦定理', (m) => {
+  const p = panel(0);
+  header(p, '正弦定理', 0);
+
+  // 左：三角形 + 边 a 加粗
+  const tri = triDgm(p, 400, 620, 340, 200, { t0: m('law', .3) });
+  const hi = path(p, `M${tri.B[0]} ${tri.B[1]}L${tri.C[0]} ${tri.C[1]}`,
+    { stroke: CT, 'stroke-width': 6, 'stroke-linecap': 'round' }, { d: 0 });
+  draw(hi, m('law', 1.0), .6);
+
+  // 右：公式
+  formula(p, ['a ÷ sin A = b ÷ sin B = c ÷ sin C = 2R'], 1030, 360, 34, COL.chalk, m('law', .5));
+  const cR = chipG(p, ['R —— 外接圆半径'], 1030, 470, CS, 28);
+  tw(cR, { o: 1, s: 1 }, m('law', 1.8), .5, back);
+  formula(p, ['a = 2R sin A　　b = 2R sin B　　c = 2R sin C'], 1030, 590, 30, COL.chalk, m('form'));
+  const cU = chipG(p, ['已知两角一边 → 求其它的边'], 1030, 700, COL.task, 30);
+  tw(cU, { o: 1, s: 1 }, m('use1'), .5, back);
+}],
+
+// 3. 例题：两角一边 ------------------------------------------------------------
+['solve1', '例题一', (m) => {
+  const p = panel(0);
+  header(p, '例题：两角一边，求边 b', 0);
+
+  // 左：三角形 + 标注
+  const tri = triDgm(p, 400, 600, 340, 200, { sides: false, t0: .2 });
+  const lab = (x, y, s, col, size = 28) => { const t = T(p, s, { x, y, size, fill: col, anchor: 'middle', o: 0 }); pop(t, m('q', .4)); return t; };
+  lab(400, 452, 'A = 45°', CS, 27);
+  lab(268, 592, 'B = 60°', CC, 27);
+  lab(400, 672, 'a = 10', CT);
+  const lb = T(p, 'b = ?', { x: 540, y: 486, size: 30, fill: COL.task, anchor: 'middle', o: 0 });
+  pop(lb, m('q', .8));
+
+  // 右：步骤
+  formula(p, ['b = a · sin B ÷ sin A'], 1050, 380, 36, COL.chalk, m('sol'));
+  formula(p, ['= 10 × sin 60° ÷ sin 45°'], 1050, 480, 32, COL.dim, m('sol', .7));
+  const ans = chipG(p, ['b = 10 × (√3/2) ÷ (√2/2) = 5√6'], 1050, 600, COL.task, 32);
+  tw(ans, { o: 1, s: 1 }, m('sol', 1.4), .5, back);
+  const note = chipG(p, ['两角一边 —— 解是唯一的'], 1050, 710, COL.dim, 28);
+  tw(note, { o: 1, s: 1 }, m('note'), .5, back);
+}],
+
+// 4. 两解的陷阱 ---------------------------------------------------------------
+['solve2', '两解', (m) => {
+  const p = panel(0);
+  header(p, '小心：两边一对角，可能有两解', 0);
+
+  // 左：摆臂图。A 在左下，下射线水平，上射线 40°
+  const A = [300, 620], ang = 40, bLen = 260, aLen = 220;
+  const C = [A[0] + bLen * Math.cos(ang * PI / 180), A[1] - bLen * Math.sin(ang * PI / 180)];
+  const hgt = A[1] - C[1];                                           // C 到下射线的距离
+  const dx = Math.sqrt(Math.max(0, aLen * aLen - hgt * hgt));        // 交点到垂足的水平距离
+  const foot = [C[0], A[1]];
+  const B1 = [foot[0] - dx, A[1]], B2 = [foot[0] + dx, A[1]];
+
+  const g = G(p, { o: 0 });
+  g.append(mk('path', { d: `M${A[0]} ${A[1]}H760`, stroke: COL.dim, 'stroke-width': 2.5 }));
+  const ex = [A[0] + 380 * Math.cos(ang * PI / 180), A[1] - 380 * Math.sin(ang * PI / 180)];
+  g.append(mk('path', { d: `M${A[0]} ${A[1]}L${ex[0].toFixed(1)} ${ex[1].toFixed(1)}`, stroke: COL.dim, 'stroke-width': 2.5 }));
+  g.append(mk('path', { d: `M${foot[0]} ${foot[1]}V${C[1].toFixed(1)}`, stroke: COL.dim, 'stroke-width': 1.5, 'stroke-dasharray': '4 6' }));
+  g.append(mk('path', { d: `M${A[0]} ${A[1]}L${C[0].toFixed(1)} ${C[1].toFixed(1)}L${B1[0].toFixed(1)} ${B1[1]}Z`,
+    fill: CS, 'fill-opacity': .07, stroke: CS, 'stroke-width': 3 }));
+  g.append(mk('path', { d: `M${A[0]} ${A[1]}L${C[0].toFixed(1)} ${C[1].toFixed(1)}L${B2[0].toFixed(1)} ${B2[1]}Z`,
+    fill: CC, 'fill-opacity': .07, stroke: CC, 'stroke-width': 3 }));
+  tw(g, { o: 1 }, m('amb', .3), .5);
+
+  // 以 C 为圆心、a 为半径的弧：交下射线于两点
+  const mdeg = (dx2, dy2) => { let d = Math.atan2(-dy2, dx2) * 180 / PI; if (d < 0) d += 360; return d; };
+  const a0 = mdeg(B1[0] - C[0], B1[1] - C[1]), a1 = mdeg(B2[0] - C[0], B2[1] - C[1]);
+  angArc(p, C[0], C[1], aLen, a0, a1, CT, m('amb', 1.0), 1.0);
+
+  const dot = (x, y, color, t0, label, lx, ly) => {
+    const dg = G(p, { o: 0 });
+    dg.append(mk('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: 8, fill: color, stroke: COL.board, 'stroke-width': 2 }));
+    const t = T(dg, label, { x: lx, y: ly, size: 26, fill: color, anchor: 'middle' });
+    tw(dg, { o: 1 }, t0, .4);
+    return dg;
+  };
+  dot(A[0], A[1], COL.dim, m('amb', .6), 'A', A[0] - 24, A[1] + 30);
+  dot(C[0], C[1], COL.dim, m('amb', .6), 'C', C[0] + 24, C[1] - 12);
+  dot(B1[0], B1[1], CS, m('amb', 1.8), 'B₁', B1[0] - 26, B1[1] + 30);
+  dot(B2[0], B2[1], CC, m('amb', 2.2), 'B₂', B2[0] + 26, B2[1] + 30);
+  angArc(p, A[0], A[1], 46, 0, ang, CS, m('amb', 1.4), .6);
+
+  // 右：判断规则
+  const rules = [
+    ['a < b·sin A —— 无解', COL.bad, m('judge', .2)],
+    ['b·sin A < a < b —— 两解（相等时恰一解）', COL.task, m('judge', .9)],
+    ['a ≥ b —— 一解', CS, m('judge', 1.6)],
+  ];
+  rules.forEach(([s, color, t0], i) => {
+    const c = chipG(p, [s], 1120, 380 + i * 100, color, 29);
+    tw(c, { o: 1, s: 1 }, t0, .5, back);
+  });
+  const why = T(p, '同一个正弦值，对应锐角、钝角两个角', { x: 1120, y: 700, size: 26, fill: COL.dim, anchor: 'middle', o: 0 });
+  pop(why, m('why'));
+}],
+
+// 5. 余弦定理 ----------------------------------------------------------------
+['cos', '余弦定理', (m) => {
+  const p = panel(0);
+  header(p, '余弦定理 —— 勾股定理的升级版', 0);
+
+  formula(p, ['a² = b² + c² − 2bc·cos A'], 800, 380, 48, COL.chalk, m('law2'));
+
+  const c1 = chipG(p, ['A = 90° 时：cos 90° = 0 → 退回 a² = b² + c²'], 800, 520, CS, 32);
+  tw(c1, { o: 1, s: 1 }, m('idea'), .5, back);
+  const c2 = chipG(p, ['已知两边一夹角，或三条边 —— 用它'], 800, 650, CT, 32);
+  tw(c2, { o: 1, s: 1 }, m('use2'), .5, back);
+
+  // 左下角小三角
+  triDgm(p, 300, 780, 220, 150, { t0: m('idea', 1.0) });
+}],
+
+// 6. 例题：两边一夹角 -----------------------------------------------------------
+['solve3', '例题二', (m) => {
+  const p = panel(0);
+  header(p, '例题：两边一夹角，求边 a', 0);
+
+  // 左：钝角三角形（A = 120°）
+  const A = [350, 640], B = [600, 640], C = [275, 510];   // 50px / 单位
+  const g = G(p, { o: 0 });
+  g.append(mk('path', { d: `M${A[0]} ${A[1]}L${B[0]} ${B[1]}L${C[0]} ${C[1]}Z`,
+    fill: CT, 'fill-opacity': .05, stroke: COL.chalk, 'stroke-width': 3, 'stroke-linejoin': 'round' }));
+  tw(g, { o: 1 }, .2, .5);
+  const lab = (x, y, s, col, size = 28, t0 = .5) => { const t = T(p, s, { x, y, size, fill: col, anchor: 'middle', o: 0 }); pop(t, t0); return t; };
+  lab(A[0] - 28, A[1] + 28, 'A', COL.dim, 26, m('q2', .3));
+  lab(B[0] + 26, B[1] + 28, 'B', COL.dim, 26, m('q2', .3));
+  lab(C[0] - 24, C[1] - 14, 'C', COL.dim, 26, m('q2', .3));
+  angArc(p, A[0], A[1], 52, 0, 120, CS, m('q2', .6), .8);
+  lab(420, 618, '120°', CS, 27, m('q2', 1.0));
+  lab(480, 676, 'c = 5', CT, 28, m('q2', 1.2));
+  lab(272, 566, 'b = 3', CC, 28, m('q2', 1.4));
+  lab(478, 556, 'a = ?', COL.task, 30, m('q2', 1.6));
+
+  // 右：步骤
+  formula(p, ['a² = b² + c² − 2bc·cos A'], 1060, 350, 32, COL.dim, m('q2', .9));
+  formula(p, ['a² = 9 + 25 − 2×3×5×cos 120°'], 1060, 450, 32, COL.chalk, m('sol2'));
+  const c1 = chipG(p, ['cos 120° = −1/2'], 1060, 550, CS, 30);
+  tw(c1, { o: 1, s: 1 }, m('sol2', .9), .5, back);
+  formula(p, ['a² = 34 + 15 = 49'], 1060, 640, 32, COL.chalk, m('sol2', 1.7));
+  const ans = chipG(p, ['a = 7'], 1060, 750, COL.task, 42);
+  tw(ans, { o: 1, s: 1 }, m('sol2b'), .5, back);
+}],
+
+// 7. 面积公式 ----------------------------------------------------------------
+['area', '面积公式', (m) => {
+  const p = panel(0);
+  header(p, '面积公式：S = ½ab·sin C', 0);
+
+  // 左：三角形 + 高
+  const B = [300, 640], C = [700, 640], A = [460, 420];
+  const g = G(p, { o: 0 });
+  g.append(mk('path', { d: `M${A[0]} ${A[1]}L${B[0]} ${B[1]}L${C[0]} ${C[1]}Z`,
+    fill: CT, 'fill-opacity': .05, stroke: COL.chalk, 'stroke-width': 3, 'stroke-linejoin': 'round' }));
+  g.append(mk('path', { d: `M${A[0]} ${A[1]}V${B[1]}`, stroke: CS, 'stroke-width': 2.5, 'stroke-dasharray': '6 7' }));
+  tw(g, { o: 1 }, .2, .5);
+  const lab = (x, y, s, col, size = 28, t0 = .5) => { const t = T(p, s, { x, y, size, fill: col, anchor: 'middle', o: 0 }); pop(t, t0); return t; };
+  lab(474, 540, 'h', CS, 28, m('area', .8));
+  lab(500, 680, 'a', CT, 30, .6);
+  lab(608, 516, 'b', CC, 30, .6);
+  lab(656, 616, 'C', COL.dim, 26, .6);
+  angArc(p, C[0], C[1], 46, 137, 180, CC, m('area', 1.2), .7);
+
+  const ch = chipG(p, ['高 h = b·sin C'], 330, 330, CS, 30);
+  tw(ch, { o: 1, s: 1 }, m('area', 1.8), .5, back);
+
+  // 右：公式与例子
+  formula(p, ['S = ½ · a · b · sin C'], 1120, 380, 46, COL.chalk, m('area'));
+  formula(p, ['a = 4，b = 6，C = 60°'], 1120, 490, 30, COL.dim, m('ex'));
+  const ans = chipG(p, ['S = ½ × 4 × 6 × sin 60° = 6√3'], 1120, 610, COL.task, 32);
+  tw(ans, { o: 1, s: 1 }, m('ex', .9), .5, back);
+}],
+
+// 8. 应用：测量 ---------------------------------------------------------------
+['apply', '测量', (m) => {
+  const p = panel(0);
+  header(p, '解三角形的大用途：测量', 0);
+
+  // 左：河对岸场景
+  const g = G(p, { o: 0 });
+  // 河（两条波浪带）
+  const wave = (yy) => {
+    let d = `M150 ${yy}`;
+    for (let i = 0; i < 6; i++) d += `q25 -10 50 0 q25 10 50 0`;
+    return d;
+  };
+  g.append(mk('path', { d: wave(400), stroke: CC, 'stroke-width': 3, fill: 'none', 'stroke-opacity': .55 }));
+  g.append(mk('path', { d: wave(430), stroke: CC, 'stroke-width': 3, fill: 'none', 'stroke-opacity': .35 }));
+  g.append(mk('rect', { x: 150, y: 404, width: 600, height: 26, fill: CC, 'fill-opacity': .08 }));
+  // 对岸 A、B，近岸 C
+  const A = [330, 330], B = [700, 310], C = [520, 660];
+  g.append(mk('path', { d: `M${A[0]} ${A[1]}L${C[0]} ${C[1]}M${B[0]} ${B[1]}L${C[0]} ${C[1]}`, stroke: COL.dim, 'stroke-width': 2, 'stroke-dasharray': '6 7' }));
+  g.append(mk('path', { d: `M${A[0]} ${A[1]}L${B[0]} ${B[1]}`, stroke: CT, 'stroke-width': 3.5, 'stroke-dasharray': '2 7' }));
+  tw(g, { o: 1 }, m('scene', .3), .6);
+  const dot = (x, y, label, color, t0) => {
+    const dg = G(p, { o: 0 });
+    dg.append(mk('circle', { cx: x, cy: y, r: 8, fill: color, stroke: COL.board, 'stroke-width': 2 }));
+    dg.append(T(dg, label, { x: x, y: y - 16, size: 27, fill: color, anchor: 'middle' }));
+    tw(dg, { o: 1 }, t0, .4);
+    return dg;
+  };
+  dot(A[0], A[1], 'A', CT, m('scene', .8));
+  dot(B[0], B[1], 'B', CT, m('scene', 1.1));
+  dot(C[0], C[1], 'C', COL.chalk, m('scene', 1.4));
+  const qab = T(p, 'AB = ?', { x: 515, y: 296, size: 30, fill: CT, anchor: 'middle', o: 0 });
+  pop(qab, m('scene', 1.7));
+
+  // 右：流程
+  const steps = [
+    ['在这岸选点 C，量出 BC 和两个角', CS, m('scene2', .2)],
+    ['用正弦定理或余弦定理算三角形', CC, m('scene2', 1.0)],
+    ['AB 的距离就出来了', COL.task, m('scene2', 1.8)],
+  ];
+  steps.forEach(([s, color, t0], i) => {
+    const c = chipG(p, [s], 1150, 380 + i * 110, color, 28);
+    tw(c, { o: 1, s: 1 }, t0, .5, back);
+  });
+  const more = T(p, '测山高、测两船距离 —— 都是把实物变成三角形，再解三角形', { x: 800, y: 800, size: 28, fill: COL.dim, anchor: 'middle', o: 0 });
+  pop(more, m('scene3'));
+}],
+
+// 9. 随堂检测 ----------------------------------------------------------------
+['q1', '随堂检测', (m) => {
+  const p = panel(0);
+  header(p, '随堂检测', 0);
+  formula(p, ['已知两边和它们的夹角，求第三边 —— 用什么？'], 800, 400, 42, COL.chalk, m('go', .1));
+  const t = T(p, '想清楚：给的是"夹角"还是"对角"？', { x: 800, y: 490, size: 28, fill: COL.dim, anchor: 'middle', o: 0 });
+  pop(t, m('go', .5));
+}, {
+  ask: done => quiz(BAND, [{
+    id: 'c-law-choice',
+    prompt: ['已知两边及其夹角，求第三边，应该用'],
+    build: choice(['正弦定理', '余弦定理', '勾股定理', '面积公式'], 1,
+      '两边一夹角 —— 余弦定理一步算出第三边。',
+      ['正弦定理要"对角"的信息 —— 这里给的是夹角。',
+       null,
+       '勾股定理只管直角三角形。',
+       '面积公式求的是面积，不是边长。'])
+  }], done)
+}],
+
+// 10. 章末练习 ----------------------------------------------------------------
+['final1', '章末练习', () => {
+  panel(0);
+}, {
+  ask: done => quiz(SCREEN, [
+    { id: 'p-law-a3', prompt: ['三角形 ABC 中，A = 60°，b = 3，c = 3，求 a。'],
+      build: blanks([{
+        parts: ['a = ', { box: '3' }],
+        hint: 'b = c，且 A = 60° —— 这是什么三角形？',
+        why: 'a² = 9 + 9 − 2×3×3×½ = 9，a = 3 —— 等边三角形。' }]) },
+    { id: 'p-law-2R', prompt: ['正弦定理 a ÷ sin A = 2R 中，R 表示什么？'],
+      build: choice(['内切圆半径', '外接圆半径', '三角形的高', '直角边'], 1,
+        'R 是外接圆半径 —— 正弦定理把三角形和圆连在了一起。',
+        ['内切圆在三角形内部 —— 不是它。',
+         null,
+         '高和 R 没有关系。',
+         '这里没有直角。']) },
+  ], done, '章末练习')
+}],
+
+// 11. 结束 --------------------------------------------------------------------
+['finish', '完成', () => {
+  panel(0);
+}, { ask: finishCard }],
+
+];
+
+boot();
+</script>
+
+<script>
+// blog 集成：悬浮「返回站点主页」胶囊。ch07 页面骨架由引擎构建，这里只追加一个链接。
+(function () {
+  function add() {
+    if (document.getElementById('pmBack')) return;
+    var a = document.createElement('a');
+    a.id = 'pmBack';
+    a.href = '../../';
+    a.textContent = '← 返回站点主页';
+    a.title = '返回站点主页';
+    a.setAttribute('style', 'position:fixed;top:10px;left:12px;z-index:9999;padding:6px 12px;'
+      + 'border-radius:999px;background:rgba(22,33,29,.82);color:#e8e3d5;'
+      + 'font:500 13px/1.4 system-ui,sans-serif;text-decoration:none');
+    document.body.appendChild(a);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add);
+  else add();
+})();
+</script>
+</body>
+</html>
