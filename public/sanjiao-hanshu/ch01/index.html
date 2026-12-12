@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第一章 · 三角函数</title>
+<link rel="stylesheet" href="../lib/engine.css">
+<link rel="expect" href="#bar" blocking="render"><!-- hold the first frame until the player exists, so the page transition can run -->
+</head>
+<body>
+<script src="../lib/engine.js"></script>
+<script src="../lib/math.js"></script>
+<script src="audio/zh/timings.js"></script>
+<script>
+/* ------------------------------------------------------------------ *
+ *  第一章 · 三角函数                                                  *
+ *  线索：旗杆引入 -> 直角三角形三边 -> sin/cos/tan 定义 -> 特殊角     *
+ *        -> 例题 -> 单位圆 -> 正弦曲线                                *
+ *  配色约定：sin = 对边/斜边 = COL.nat（鲑红）                        *
+ *            cos = 邻边/斜边 = COL.whole（蓝）                        *
+ *            tan = 对边/邻边 = COL.int（黄）                          *
+ * ------------------------------------------------------------------ */
+
+const CHAPTER = { number: 1, title: '三角函数', minutes: 3, language: 'zh' };
+
+const CS = COL.nat;    // sin：对边
+const CC = COL.whole;  // cos：邻边
+const CT = COL.int;    // tan
+
+/* ---------- 小工具 ---------- */
+
+// 带底板的公式贴片（居中于 x,y 基线）
+const chipG = (p, parts, x, y, color, size = 34) => {
+  const g = G(p, { x, y, o: 0, s: .6 });
+  const w = mathW(parts, size) + 44;
+  g.append(mk('rect', { x: -w / 2, y: -size - 14, width: w, height: size + 36, rx: 14,
+                        fill: color, 'fill-opacity': .12, stroke: color, 'stroke-width': 1.5 }));
+  M(g, parts, { x: 0, y: 0, size, anchor: 'middle' });
+  return g;
+};
+
+// 角弧路径（角度制，数学方向：逆时针为正；SVG y 轴向下已换算）
+const angArc = (cx, cy, r, a0, a1) => {
+  const pt = a => [cx + r * Math.cos(a * Math.PI / 180), cy - r * Math.sin(a * Math.PI / 180)];
+  const [x0, y0] = pt(a0), [x1, y1] = pt(a1);
+  const sweep = a1 > a0 ? 0 : 1;
+  const large = Math.abs(a1 - a0) > 180 ? 1 : 0;
+  return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 ${large} ${sweep} ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+};
+
+/* ---------- 节拍 ---------- */
+
+const BEATS = [
+
+// 1. 引入：旗杆 ---------------------------------------------------------
+['intro', '三角函数', (m, D) => {
+  const g = S.title = G(scene, { o: 0, y: 26 });
+  T(g, '用角度度量世界的工具', { x: 800, y: 320, size: 30, fill: COL.dim, anchor: 'middle' });
+  T(g, '三角函数', { x: 800, y: 440, size: 96, weight: 600, anchor: 'middle' });
+  tw(g, { o: 1, y: 0 }, .2, 1.1, out);
+
+  // 旗杆速写：这一章结尾就要解决它
+  S.fp = G(scene, { o: 0 });
+  S.fp.append(mk('path', { d: 'M1300 620V220', stroke: COL.dim, 'stroke-width': 5, fill: 'none' }));
+  S.fp.append(mk('path', { d: 'M1300 222L1384 250L1300 278Z', fill: CS }));
+  S.fp.append(mk('path', { d: 'M1236 620H1364', stroke: COL.dim, 'stroke-width': 4, fill: 'none' }));
+  T(S.fp, 'h = ?', { x: 1272, y: 432, size: 34, fill: COL.task, anchor: 'end' });
+  tw(S.fp, { o: 1 }, .3, .6);
+
+  S.float = G(scene);
+  const floats = [
+    [ ['sin 30° = ', F(1, 2)], CS ],
+    [ ['cos 60° = ', F(1, 2)], CC ],
+    [ ['tan 45° = 1'], CT ],
+  ];
+  floats.forEach(([parts, c], i) => {
+    const e = M(S.float, parts, { x: 430 + i * 370, y: 660, size: 42, fill: c, o: 0, s: .5 });
+    tw(e, { o: 1, s: 1 }, m('sub', .9 + i * .3), .5, back);
+  });
+  hide(S.title, D - .8, .7);
+  hide(S.float, D - .8, .7);
+  hide(S.fp, D - .8, .7);
+}],
+
+// 2. 直角三角形的三边 ----------------------------------------------------
+['triangle', '直角三角形的三边', (m) => {
+  const p = panel(0);
+  header(p, '直角三角形的三边', 0);
+
+  // 大三角形：A（∠α）左下、B 直角右下、C 上
+  const A = [380, 640], B = [760, 640], C = [760, 330];
+  const side = (P, Q, col, w, t0, dur) => {
+    const e = path(p, `M${P[0]} ${P[1]}L${Q[0]} ${Q[1]}`,
+      { stroke: col, 'stroke-width': w, fill: 'none', 'stroke-linecap': 'round' }, { d: 0 });
+    draw(e, t0, dur);
+    return e;
+  };
+  side(A, B, COL.dim, 4, .2, .5);
+  side(B, C, COL.dim, 4, .4, .5);
+  side(C, A, COL.dim, 4, .6, .5);
+  p.append(mk('path', { d: 'M744 640V624H760', stroke: COL.dim, 'stroke-width': 3, fill: 'none' }));
+  p.append(mk('path', { d: angArc(A[0], A[1], 46, 0, 39), stroke: COL.task, 'stroke-width': 3, fill: 'none' }));
+  T(p, 'α', { x: 448, y: 612, size: 30, fill: COL.task });
+
+  // 边的名字随旁白上色出现
+  const name = (txt, x, y, col, anchor, t0) => pop(T(p, txt, { x, y, size: 34, fill: col, anchor, o: 0 }), t0);
+  side(B, C, CS, 7, m('opp'), .5);
+  name('对边', 784, 480, CS, 'start', m('opp', .2));
+  side(A, B, CC, 7, m('adj'), .5);
+  name('邻边', 570, 696, CC, 'middle', m('adj', .2));
+  side(C, A, CT, 7, m('hyp'), .5);
+  name('斜边', 538, 466, CT, 'middle', m('hyp', .2));
+
+  // 相似三角形：缩小但角不变 → 比值不变
+  const A2 = [1000, 640], B2 = [1250, 640], C2 = [1250, 436];
+  const sm = G(p, { o: 0 });
+  [[A2, B2, CC], [B2, C2, CS], [C2, A2, CT]].forEach(([P, Q, col]) =>
+    sm.append(mk('path', { d: `M${P[0]} ${P[1]}L${Q[0]} ${Q[1]}`, stroke: col, 'stroke-width': 4, fill: 'none', 'stroke-linecap': 'round' })));
+  sm.append(mk('path', { d: 'M1236 640V626H1250', stroke: COL.dim, 'stroke-width': 2.5, fill: 'none' }));
+  sm.append(mk('path', { d: angArc(A2[0], A2[1], 34, 0, 39), stroke: COL.task, 'stroke-width': 2.5, fill: 'none' }));
+  T(sm, 'α', { x: 1044, y: 620, size: 24, fill: COL.task });
+  tw(sm, { o: 1 }, m('same', .2), .6);
+
+  const same = T(p, '放大缩小，只要 α 不变，三条边的比值不变',
+    { x: 800, y: 800, size: 34, fill: COL.task, anchor: 'middle', o: 0 });
+  pop(same, m('same', .8));
+}],
+
+// 3. 三个三角函数 --------------------------------------------------------
+['define', '三个三角函数', (m) => {
+  const p = panel(0);
+  header(p, '三个三角函数', 0);
+
+  // 左侧参照三角形：三边着色，名字常显
+  const A = [230, 620], B = [500, 620], C = [500, 400];
+  const tri = G(p, { o: 0 });
+  const seg = (P, Q, col) => tri.append(mk('path', { d: `M${P[0]} ${P[1]}L${Q[0]} ${Q[1]}`, stroke: col, 'stroke-width': 5, fill: 'none', 'stroke-linecap': 'round' }));
+  seg(A, B, CC); seg(B, C, CS); seg(C, A, CT);
+  tri.append(mk('path', { d: 'M486 620V606H500', stroke: COL.dim, 'stroke-width': 2.5, fill: 'none' }));
+  tri.append(mk('path', { d: angArc(A[0], A[1], 40, 0, 39), stroke: COL.task, 'stroke-width': 2.5, fill: 'none' }));
+  T(tri, 'α', { x: 282, y: 598, size: 26, fill: COL.task });
+  T(tri, '对边', { x: 516, y: 505, size: 26, fill: CS, anchor: 'start' });
+  T(tri, '邻边', { x: 365, y: 662, size: 26, fill: CC, anchor: 'middle' });
+  T(tri, '斜边', { x: 338, y: 494, size: 26, fill: CT, anchor: 'middle' });
+  tw(tri, { o: 1 }, .3, .5);
+
+  // 右侧三张定义卡
+  const cards = [
+    [m('sin'), ['sin α = ', F('对边', '斜边')], CS],
+    [m('cos'), ['cos α = ', F('邻边', '斜边')], CC],
+    [m('tan'), ['tan α = ', F('对边', '邻边')], CT],
+  ];
+  cards.forEach(([t0, parts, c], i) => pop(chipG(p, parts, 1020, 340 + i * 140, c, 40), t0));
+
+  const note = T(p, '三个都是比值，没有单位', { x: 800, y: 790, size: 32, fill: COL.task, anchor: 'middle', o: 0 });
+  pop(note, m('note'));
+}],
+
+// 4. 特殊角的值 ----------------------------------------------------------
+['special', '特殊角的值', (m) => {
+  const p = panel(0);
+  header(p, '特殊角的值', 0);
+
+  // 左：特殊角三角形的两种构造
+  const build = G(p, { o: 0 });
+  build.append(mk('path', { d: 'M240 640L480 640L360 432Z', stroke: COL.chalk, 'stroke-width': 4, fill: 'none', 'stroke-linejoin': 'round' }));
+  build.append(mk('path', { d: 'M360 432V640', stroke: COL.dim, 'stroke-width': 2.5, 'stroke-dasharray': '6 6', fill: 'none' }));
+  T(build, '30°', { x: 268, y: 622, size: 22, fill: COL.dim, anchor: 'middle' });
+  T(build, '30°', { x: 452, y: 622, size: 22, fill: COL.dim, anchor: 'middle' });
+  T(build, '60°', { x: 360, y: 468, size: 22, fill: COL.dim, anchor: 'middle' });
+  T(build, '沿高剪开 → 30°-60°-90°', { x: 360, y: 692, size: 24, fill: COL.dim, anchor: 'middle' });
+  build.append(mk('path', { d: 'M560 490H710V640H560Z', stroke: COL.chalk, 'stroke-width': 4, fill: 'none', 'stroke-linejoin': 'round' }));
+  build.append(mk('path', { d: 'M560 490L710 640', stroke: COL.dim, 'stroke-width': 2.5, 'stroke-dasharray': '6 6', fill: 'none' }));
+  T(build, '45°', { x: 592, y: 522, size: 22, fill: COL.dim, anchor: 'middle' });
+  T(build, '45°', { x: 682, y: 618, size: 22, fill: COL.dim, anchor: 'middle' });
+  T(build, '沿对角线折开 → 45°-45°-90°', { x: 635, y: 692, size: 24, fill: COL.dim, anchor: 'middle' });
+  tw(build, { o: 1 }, m('build'), .7);
+
+  // 右：特殊角表（列色与三个函数一致）
+  const head = G(p, { o: 0 });
+  T(head, 'α', { x: 830, y: 300, size: 32, fill: COL.chalk, anchor: 'middle' });
+  M(head, ['sin α'], { x: 990, y: 300, size: 32, fill: CS, anchor: 'middle' });
+  M(head, ['cos α'], { x: 1160, y: 300, size: 32, fill: CC, anchor: 'middle' });
+  M(head, ['tan α'], { x: 1330, y: 300, size: 32, fill: CT, anchor: 'middle' });
+  head.append(mk('path', { d: 'M770 322H1400', stroke: COL.dim, 'stroke-width': 2, fill: 'none' }));
+  tw(head, { o: 1 }, m('build', .5), .5);
+
+  const rows = [
+    [m('r30'), '30°', [F(1, 2), F('√3', 2), F('√3', 3)]],
+    [m('r45'), '45°', [F('√2', 2), F('√2', 2), '1']],
+    [m('r60'), '60°', [F('√3', 2), F(1, 2), '√3']],
+  ];
+  const cellCol = [CS, CC, CT];
+  rows.forEach(([t0, ang, vals], i) => {
+    const y = 400 + i * 100;
+    const g = G(p, { o: 0 });
+    T(g, ang, { x: 830, y, size: 34, fill: COL.chalk, anchor: 'middle' });
+    vals.forEach((v, j) => M(g, [v], { x: 990 + j * 170, y, size: 40, fill: cellCol[j], anchor: 'middle' }));
+    tw(g, { o: 1 }, t0, .45);
+  });
+
+  const mem = T(p, '30° 与 60° 正弦、余弦互换；正切 = 正弦 ÷ 余弦', { x: 1090, y: 730, size: 28, fill: COL.task, anchor: 'middle', o: 0 });
+  pop(mem, m('mem'));
+}],
+
+// 5. 例题：求边长 --------------------------------------------------------
+['example', '试一试：求边长', (m) => {
+  const p = panel(0);
+  header(p, '试一试：求边长', 0);
+
+  const q = T(p, '在 Rt△ABC 中，∠C = 90°，∠A = 30°，斜边 AB = 8，求 BC。', { x: 800, y: 270, size: 34, anchor: 'middle', o: 0 });
+  pop(q, m('q'));
+
+  // 图：A 左（∠A = 30°）、C 右下（直角）、B 右上
+  const dia = G(p, { o: 0 });
+  dia.append(mk('path', { d: 'M300 640L700 640', stroke: CC, 'stroke-width': 5, fill: 'none', 'stroke-linecap': 'round' }));
+  dia.append(mk('path', { d: 'M700 640L700 409', stroke: CS, 'stroke-width': 6, fill: 'none', 'stroke-linecap': 'round' }));
+  dia.append(mk('path', { d: 'M300 640L700 409', stroke: CT, 'stroke-width': 5, fill: 'none', 'stroke-linecap': 'round' }));
+  dia.append(mk('path', { d: 'M686 640V626H700', stroke: COL.dim, 'stroke-width': 2.5, fill: 'none' }));
+  dia.append(mk('path', { d: angArc(300, 640, 44, 0, 30), stroke: COL.task, 'stroke-width': 2.5, fill: 'none' }));
+  T(dia, 'A', { x: 284, y: 676, size: 28, fill: COL.chalk, anchor: 'middle' });
+  T(dia, 'B', { x: 700, y: 386, size: 28, fill: COL.chalk, anchor: 'middle' });
+  T(dia, 'C', { x: 716, y: 676, size: 28, fill: COL.chalk, anchor: 'middle' });
+  T(dia, '30°', { x: 368, y: 626, size: 24, fill: COL.task, anchor: 'middle' });
+  T(dia, 'AB = 8', { x: 470, y: 486, size: 28, fill: CT, anchor: 'middle' });
+  T(dia, 'BC = ?', { x: 724, y: 530, size: 30, fill: CS, anchor: 'start' });
+  tw(dia, { o: 1 }, m('q', .3), .6);
+
+  // 分析：知斜边求对边 → 用正弦
+  const think = G(p, { o: 0 });
+  T(think, 'BC 正是 ∠A 的对边，', { x: 1130, y: 420, size: 30, fill: COL.dim, anchor: 'middle' });
+  T(think, '知斜边、求对边 → 用正弦', { x: 1130, y: 468, size: 30, fill: COL.task, anchor: 'middle' });
+  const f1 = M(think, ['sin 30° = ', F('BC', 'AB')], { x: 1130, y: 560, size: 44, anchor: 'middle' });
+  tw(think, { o: 1 }, m('think'), .5);
+  pulse(f1, m('think', .6));
+
+  // 计算
+  const calc = G(p, { o: 0 });
+  M(calc, ['BC = AB · sin 30°'], { x: 1130, y: 650, size: 38, anchor: 'middle' });
+  const f2 = M(calc, ['BC = 8 × ', F(1, 2), ' = 4'], { x: 1130, y: 726, size: 44, fill: CS, anchor: 'middle' });
+  tw(calc, { o: 1 }, m('calc'), .5);
+  pulse(f2, m('calc', .6));
+}],
+
+// 6. 单位圆 --------------------------------------------------------------
+['unitcircle', '单位圆', (m) => {
+  const p = panel(0);
+  header(p, '推广到任意角：单位圆', 0);
+
+  const cx = 520, cy = 560, u = 230;
+  plane(p, { cx, cy, u, x0: -1.6, x1: 1.6, y0: -1.35, y1: 1.35, t0: .2, step: 1 });
+
+  // 单位圆
+  const cir = path(p, `M${cx + u} ${cy}A${u} ${u} 0 1 1 ${cx - u} ${cy}A${u} ${u} 0 1 1 ${cx + u} ${cy}`,
+    { stroke: COL.dim, 'stroke-width': 3, fill: 'none' }, { d: 0 });
+  draw(cir, m('uc'), 1.2);
+  const ucTxt = T(p, '单位圆（半径 = 1）', { x: cx, y: cy - u - 26, size: 28, fill: COL.dim, anchor: 'middle', o: 0 });
+  pop(ucTxt, m('uc', .5));
+
+  // 旋转的半径与点 P（转到 30°）
+  const g = G(p, { x: cx, y: cy, o: 0 });
+  g.append(mk('path', { d: `M0 0L${u} 0`, stroke: COL.chalk, 'stroke-width': 5, fill: 'none', 'stroke-linecap': 'round' }));
+  g.append(mk('circle', { cx: u, cy: 0, r: 9, fill: COL.task }));
+  tw(g, { o: 1 }, m('rot'), .3);
+  tw(g, { r: -30 }, m('rot', .2), 1.4, io);
+
+  // 停稳后：投影、坐标、角弧
+  const Px = cx + u * Math.cos(Math.PI / 6), Py = cy - u * Math.sin(Math.PI / 6);
+  const vLine = path(p, `M${Px.toFixed(1)} ${Py.toFixed(1)}V${cy}`, { stroke: CS, 'stroke-width': 3, 'stroke-dasharray': '5 6', fill: 'none' }, { o: 0 });
+  const hLine = path(p, `M${cx} ${Py.toFixed(1)}H${Px.toFixed(1)}`, { stroke: CC, 'stroke-width': 3, 'stroke-dasharray': '5 6', fill: 'none' }, { o: 0 });
+  tw(vLine, { o: 1 }, m('rot', 1.6), .4);
+  tw(hLine, { o: 1 }, m('rot', 1.8), .4);
+  const pTxt = T(p, 'P', { x: Px + 18, y: Py - 20, size: 30, fill: COL.task, o: 0 });
+  pop(pTxt, m('rot', 1.5));
+  const cosTxt = M(p, ['cos α = ', F('√3', 2)], { x: Px - 14, y: Py - 18, size: 30, fill: CC, anchor: 'end', o: 0 });
+  pop(cosTxt, m('rot', 2.1));
+  const sinTxt = M(p, ['sin α = ', F(1, 2)], { x: Px + 16, y: (Py + cy) / 2 + 10, size: 30, fill: CS, anchor: 'start', o: 0 });
+  pop(sinTxt, m('rot', 1.9));
+  const aArc = path(p, angArc(cx, cy, 56, 0, 30), { stroke: COL.task, 'stroke-width': 3, fill: 'none' }, { d: 0 });
+  draw(aArc, m('rot'), .6);
+  const aTxt = T(p, 'α', { x: cx + 80, y: cy - 22, size: 28, fill: COL.task, o: 0 });
+  pop(aTxt, m('rot', .4));
+
+  // 右列：一般结论
+  const any = G(p, { o: 0 });
+  T(any, '角 α 的顶点放在原点，', { x: 980, y: 360, size: 28, fill: COL.dim, anchor: 'start' });
+  T(any, '终边与单位圆交于点 P(x, y)：', { x: 980, y: 405, size: 28, fill: COL.dim, anchor: 'start' });
+  M(any, ['sin α = P 的纵坐标'], { x: 980, y: 480, size: 38, fill: CS, anchor: 'start' });
+  M(any, ['cos α = P 的横坐标'], { x: 980, y: 545, size: 38, fill: CC, anchor: 'start' });
+  T(any, '三角函数由此推广到任意角', { x: 980, y: 625, size: 30, fill: COL.task, anchor: 'start' });
+  tw(any, { o: 1 }, m('any'), .6);
+}],
+
+// 7. 正弦曲线 ------------------------------------------------------------
+['wave', '正弦曲线', (m) => {
+  const p = panel(0);
+  header(p, '从单位圆到正弦曲线', 0);
+
+  const X = a => 260 + a * 165, Y = s => 560 - s * 190;
+  const seg = (a0, a1) => {
+    let d = '';
+    for (let i = 0; i <= 48; i++) {
+      const a = a0 + (a1 - a0) * i / 48;
+      d += (i ? 'L' : 'M') + X(a).toFixed(1) + ' ' + Y(Math.sin(a)).toFixed(1);
+    }
+    return d;
+  };
+
+  // 坐标轴与刻度
+  const ax = G(p, { o: 0 });
+  ax.append(mk('path', { d: 'M220 560H1400', stroke: COL.dim, 'stroke-width': 3, fill: 'none' }));
+  ax.append(mk('path', { d: 'M1388 552L1404 560L1388 568Z', fill: COL.dim }));
+  ax.append(mk('path', { d: 'M260 800V320', stroke: COL.dim, 'stroke-width': 3, fill: 'none' }));
+  ax.append(mk('path', { d: 'M252 332L260 316L268 332Z', fill: COL.dim }));
+  T(ax, 'sin α', { x: 260, y: 296, size: 28, fill: CS, anchor: 'middle' });
+  T(ax, 'α', { x: 1412, y: 596, size: 28, fill: COL.dim, anchor: 'start' });
+  [['0', 250, 596], ['π/2', 519, 596], ['π', 779, 596], ['3π/2', 1038, 596], ['2π', 1297, 596]].forEach(([s, x, y]) =>
+    T(ax, s, { x, y, size: 26, fill: COL.dim, anchor: 'middle' }));
+  T(ax, '1', { x: 242, y: 378, size: 26, fill: COL.dim, anchor: 'end' });
+  T(ax, '−1', { x: 242, y: 758, size: 26, fill: COL.dim, anchor: 'end' });
+  ax.append(mk('path', { d: 'M260 370H1330', stroke: COL.dim, 'stroke-width': 1.5, 'stroke-dasharray': '4 6', 'stroke-opacity': .4, fill: 'none' }));
+  ax.append(mk('path', { d: 'M260 750H1330', stroke: COL.dim, 'stroke-width': 1.5, 'stroke-dasharray': '4 6', 'stroke-opacity': .4, fill: 'none' }));
+  tw(ax, { o: 1 }, .2, .5);
+
+  // 正弦曲线随旁白分三段描出
+  const curve = (a0, a1, t0, dur, op) => {
+    const e = path(p, seg(a0, a1), { stroke: CS, 'stroke-width': 5, fill: 'none', 'stroke-linecap': 'round', 'stroke-opacity': op || 1 }, { d: 0 });
+    draw(e, t0, dur);
+    return e;
+  };
+  curve(0, Math.PI / 2, m('rise'), 1.3);
+  curve(Math.PI / 2, Math.PI, m('fall'), 1.3);
+  curve(Math.PI, 2 * Math.PI, m('neg'), 1.9);
+
+  // 关键点 + 淡淡的延续（波浪还会重复）
+  const dots = [[0, 0], [Math.PI / 2, 1], [Math.PI, 0], [3 * Math.PI / 2, -1], [2 * Math.PI, 0]];
+  dots.forEach(([a, s], i) => {
+    const g = G(p, { o: 0 });
+    g.append(mk('circle', { cx: X(a), cy: Y(s), r: 8, fill: CS }));
+    tw(g, { o: 1 }, m('curve') + i * .1, .3);
+  });
+  curve(2 * Math.PI, 2.15 * Math.PI, m('curve', .2), .6, .35);
+  const cap = T(p, 'y = sin α —— 一条不断重复的波浪', { x: 800, y: 836, size: 34, fill: COL.task, anchor: 'middle', o: 0 });
+  pop(cap, m('curve', .5));
+}],
+
+// 8. 随堂检测 ------------------------------------------------------------
+['q1', '随堂检测', (m) => {
+  const p = panel(0);
+  header(p, '随堂检测', 0);
+
+  p.append(mk('rect', { x: 400, y: 210, width: 800, height: 84, rx: 20,
+                        fill: COL.dim, 'fill-opacity': .08, stroke: COL.dim, 'stroke-opacity': .35 }));
+  T(p, '特殊角：30° · 45° · 60°    正弦、余弦、正切都是比值', { x: 800, y: 262, size: 30, fill: COL.dim, anchor: 'middle' });
+}, {
+  ask: done => quiz(BAND, [{
+    id: 'c-value',
+    prompt: ['sin 60° 等于多少？'],
+    build: choice([$m(F(1, 2)), $m(F('√2', 2)), $m(F('√3', 2)), ['√3']], 2,
+      'sin 60° = √3/2。30°-60°-90° 三角形中，60° 的对边是短直角边的 √3 倍，斜边是短直角边的 2 倍。',
+      [null,
+       '这是 sin 30°（也是 cos 60°）—— 30° 与 60° 的正弦、余弦正好互换。',
+       '这是 sin 45°（也是 cos 45°），别把 √2 记成 √3。',
+       '这是 tan 60° —— 正切是对边比邻边，不是比斜边。'])
+  }], done)
+}],
+
+// 9. 章末练习 ------------------------------------------------------------
+['final1', '章末练习', () => {
+  panel(0);
+}, {
+  ask: done => quiz(SCREEN, [
+    { id: 'p-side', prompt: ['在 Rt△ABC 中，∠C = 90°，∠A = 45°，斜边 AB = ', $m('6√2'), '，求 BC。'],
+      build: blanks([{
+        parts: ['BC = ', { box: '6' }],
+        hint: 'BC 是 ∠A 的对边：BC = AB · sin 45°。',
+        why: 'sin 45° = √2/2，BC = 6√2 × √2/2 = 6。' }]) },
+    { id: 'p-flag', prompt: ['要测量旗杆的高度：站在离旗杆底部 20 米处，抬头看杆顶的仰角恰好是 45°。旗杆高'],
+      build: choice([['20 米'], ['20√2 米'], ['10 米'], ['40 米']], 0,
+        'tan 45° = 高 ÷ 20 = 1，所以高是 20 米 —— 这一章开头的旗杆问题解决了！',
+        [null,
+         '20√2 米是人到杆顶的距离（斜边），题目问的是竖直高度。',
+         '10 米对应 tan α = 1/2；仰角 45° 时两条直角边相等。',
+         '40 米对应 tan α = 2；仰角 45° 时两条直角边相等。']) },
+  ], done, '章末练习')
+}],
+
+// 10. 结束 ---------------------------------------------------------------
+['finish', '完成', () => {
+  panel(0);
+}, { ask: done => finishCard }],
+
+];
+
+boot();
+</script>
+</body>
+</html>
