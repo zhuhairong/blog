@@ -173,6 +173,16 @@ const TOOLS: Tool[] = [
         to: '#dc2626',
         glow: '249, 115, 22',
     },
+    {
+        href: '/newsdesk.html',
+        title: 'NewsDesk · 实时新闻台',
+        desc: '单文件聚合新闻客户端，双击 HTML 即用、零依赖：20+ 国内外新闻源（RSS/JSON 双协议）、CORS 代理降级链、事件聚类折叠同事件多源报道、未读标记与新内容置顶、按源配额保留、三套主题，全部数据留在本地浏览器。',
+        icon: '📰',
+        tags: ['新闻聚合', '事件聚类', '单文件版'],
+        from: '#e0a458',
+        to: '#d96f4e',
+        glow: '224, 164, 88',
+    },
 ];
 
 const FEATURED = TOOLS[0];
