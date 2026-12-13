@@ -162,10 +162,18 @@
   <div class="panel">当前浏览器不支持 WebGL2，无法运行本模拟。</div>
 </div>
 
+<style>
+#home-link { position: fixed; top: 16px; right: 16px; z-index: 25; padding: 7px 14px; border-radius: 8px; background: rgba(10, 14, 22, 0.55); backdrop-filter: blur(4px); border: 1px solid rgba(255, 255, 255, 0.16); color: #e8eef6; font-size: 13px; text-decoration: none; }
+#home-link:hover { background: rgba(30, 40, 56, 0.75); border-color: rgba(255, 255, 255, 0.3); }
+</style>
+<a id="home-link" href="./" title="返回站点主页">🏠 返回站点主页</a>
+<script>if (location.protocol === 'file:') document.getElementById('home-link').href = 'https://zhuhairong.github.io/blog/';</script>
 <script type="module">
 /* rocket-launch-sim v1.1.0 — 单文件构建（file:// 直接打开可运行，零外部请求）
  * 源：rocket-launch-sim/（SPEC.md v1.1.0 冻结版，30 条 AC）+ Three.js r160 内联
- * 构建：build-rocket-single.mjs，2026-12-13；构建过程不修改源项目任何文件 */
+ * 构建：build-rocket-single.mjs，2026-12-13；构建过程不修改源项目任何文件
+ * 分发增强：注入「🏠 返回站点主页」入口（右上角，z-25）——线上 href="./" 回 /blog/ 首页；
+ *           file:// 直接打开时由内联脚本切换为线上主页 https://zhuhairong.github.io/blog/ */
 
 /* ===== Three.js r160（内联：尾部 export{} → const THREE，416 个导出符号） ===== */
 /**

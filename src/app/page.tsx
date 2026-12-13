@@ -163,6 +163,16 @@ const TOOLS: Tool[] = [
         to: '#1e3a8a',
         glow: '59, 130, 246',
     },
+    {
+        href: '/rocket-launch.html',
+        title: '3D 火箭发射 · 从倒计时到卫星部署',
+        desc: '基于 Three.js 的真实还原模拟：类 Falcon 9 火箭全任务剖面——倒计时、起飞、MaxQ、MECO、抛罩、级间分离、星箭分离与太阳翼展开直至入轨总结；RK4 定步长物理积分、真实量级参数（起飞质量 549 t、TWR 1.41、入轨近地点 256 km），三种相机、HUD 遥测、事件日志与逐位可复现的确定性仿真。',
+        icon: '🚀',
+        tags: ['3D 模拟', '真实物理', '卫星部署'],
+        from: '#f97316',
+        to: '#dc2626',
+        glow: '249, 115, 22',
+    },
 ];
 
 const FEATURED = TOOLS[0];
