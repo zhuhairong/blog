@@ -1833,6 +1833,7 @@ const SKY_VS = [
 
 const SKY_FS = [
   "uniform vec3 topColor; uniform vec3 horColor; uniform vec3 sunDir; uniform float space;",
+  "uniform float uNight; uniform vec3 uMoonDir;",
   "varying vec3 vDir;",
   "#include <common>",
   "#include <logdepthbuf_pars_fragment>",
@@ -1841,9 +1842,13 @@ const SKY_FS = [
   "  vec3 day = mix(horColor, topColor, pow(h, 0.78));",
   "  day = mix(day, vec3(0.86, 0.92, 0.97), pow(1.0 - abs(vDir.y), 8.0) * 0.35);",
   "  float s = max(dot(normalize(vDir), sunDir), 0.0);",
-  "  day += vec3(1.0, 0.95, 0.85) * pow(s, 1400.0) * 2.6;",   // sun disc
-  "  day += vec3(1.0, 0.90, 0.75) * pow(s, 180.0) * 0.16;",   // halo
-  "  day += vec3(1.0, 0.92, 0.80) * pow(s, 7.0) * 0.045;",     // wide forward scatter
+  "  day += vec3(1.0, 0.95, 0.85) * pow(s, 1400.0) * 2.6 * (1.0 - uNight);",   // sun disc
+  "  day += vec3(1.0, 0.90, 0.75) * pow(s, 180.0) * 0.16 * (1.0 - uNight);",   // halo
+  "  day += vec3(1.0, 0.92, 0.80) * pow(s, 7.0) * 0.045 * (1.0 - uNight);",     // wide forward scatter
+  "  vec3 night = mix(vec3(0.016, 0.026, 0.055), vec3(0.0012, 0.0022, 0.008), pow(h, 0.5));",
+  "  day = mix(day, night, uNight);",
+  "  float m = max(dot(normalize(vDir), uMoonDir), 0.0);",
+  "  day += vec3(0.92, 0.96, 1.0) * (pow(m, 2600.0) * 7.0 + pow(m, 64.0) * 0.10) * (0.22 + 0.78 * uNight);",
   "  vec3 col = mix(day, vec3(0.0), space);",
   "  gl_FragColor = vec4(col, 1.0);",
   "  #include <logdepthbuf_fragment>",
@@ -1867,6 +1872,8 @@ function createEnvironment(scene) {
       horColor: { value: DAY_HORIZON.clone() },
       sunDir: { value: sunDir },
       space: { value: 0 },
+      uNight: { value: 0 },
+      uMoonDir: { value: new THREE.Vector3(-0.42, 0.46, -0.62).normalize() },
     },
     vertexShader: SKY_VS,
     fragmentShader: SKY_FS,
@@ -2970,23 +2977,30 @@ function init() {
   const cameras = createCameras(window.innerWidth / window.innerHeight);
   const environment = createEnvironment(scene);
 
-  // ---- PBR IBL: bake a daytime-sky probe so paint/metals get real reflections ----
+  // ---- PBR IBL: bake daytime + night sky probes so paint/metals get real reflections ----
+  let dayProbe, nightProbe;
   {
     const pmrem = new THREE.PMREMGenerator(renderer);
-    const envScene = new THREE.Scene();
-    const envSkyMat = new THREE.ShaderMaterial({
-      side: THREE.BackSide,
-      uniforms: {
-        uZenith: { value: new THREE.Color(0x1d4f8f) },
-        uHorizon: { value: new THREE.Color(0xb9d4e6) },
-        uGround: { value: new THREE.Color(0x60705c) },
-        uSunDir: { value: new THREE.Vector3(0.55, 0.62, 0.35).normalize() },
-      },
-      vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: 'varying vec3 vDir; uniform vec3 uZenith; uniform vec3 uHorizon; uniform vec3 uGround; uniform vec3 uSunDir; void main(){ vec3 d = normalize(vDir); vec3 col = d.y > 0.0 ? mix(uHorizon, uZenith, pow(max(0.0001, d.y), 0.55)) : mix(uHorizon, uGround, pow(max(0.0001, -d.y), 0.5)); float s = max(0.0001, dot(d, uSunDir)); col += vec3(1.0, 0.93, 0.82) * (pow(s, 800.0) * 30.0 + pow(s, 10.0) * 0.3); gl_FragColor = vec4(col, 1.0); }',
-    });
-    envScene.add(new THREE.Mesh(new THREE.SphereGeometry(60, 32, 16), envSkyMat));
-    scene.environment = pmrem.fromScene(envScene, 0.04).texture;
+    const makeProbe = (zen, hor, gnd, sunI) => {
+      const envScene = new THREE.Scene();
+      const envSkyMat = new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        uniforms: {
+          uZenith: { value: new THREE.Color(zen) },
+          uHorizon: { value: new THREE.Color(hor) },
+          uGround: { value: new THREE.Color(gnd) },
+          uSunDir: { value: new THREE.Vector3(0.55, 0.62, 0.35).normalize() },
+          uSunI: { value: sunI },
+        },
+        vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        fragmentShader: 'varying vec3 vDir; uniform vec3 uZenith; uniform vec3 uHorizon; uniform vec3 uGround; uniform vec3 uSunDir; uniform float uSunI; void main(){ vec3 d = normalize(vDir); vec3 col = d.y > 0.0 ? mix(uHorizon, uZenith, pow(max(0.0001, d.y), 0.55)) : mix(uHorizon, uGround, pow(max(0.0001, -d.y), 0.5)); float s = max(0.0001, dot(d, uSunDir)); col += vec3(1.0, 0.93, 0.82) * (pow(s, 800.0) * 30.0 + pow(s, 10.0) * 0.3) * uSunI; gl_FragColor = vec4(col, 1.0); }',
+      });
+      envScene.add(new THREE.Mesh(new THREE.SphereGeometry(60, 32, 16), envSkyMat));
+      return pmrem.fromScene(envScene, 0.04).texture;
+    };
+    dayProbe = makeProbe(0x1d4f8f, 0xb9d4e6, 0x60705c, 1.0);
+    nightProbe = makeProbe(0x02030a, 0x0a1226, 0x05070a, 0.0);
+    scene.environment = dayProbe;
     pmrem.dispose();
   }
 
@@ -3074,8 +3088,10 @@ function init() {
       renderer.setRenderTarget(null);
       renderer.render(quadScene, quadCam);
     }
-    return { render, setSize };
+    return { render, setSize, uniforms: finalMat.uniforms };
   })();
+
+
   const launchpad = createLaunchPad();
   scene.add(launchpad.group);
   const rocket = createRocket();
@@ -3471,6 +3487,90 @@ function init() {
     cameras.setMode(params.cam);
   }
 
+  // ---- night launch lighting: tower sodium lamps, pad floods, light pools ----
+  const NIGHT = { on: false };
+  const rig = { spots: [], lampMats: [], poolMats: [], glows: [] };
+  {
+    const glowTex = (() => {
+      const cv = document.createElement("canvas");
+      cv.width = cv.height = 128;
+      const g = cv.getContext("2d");
+      const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+      gr.addColorStop(0, "rgba(255,255,255,1)");
+      gr.addColorStop(0.35, "rgba(255,220,170,0.55)");
+      gr.addColorStop(1, "rgba(255,200,140,0)");
+      g.fillStyle = gr;
+      g.fillRect(0, 0, 128, 128);
+      const t = new THREE.CanvasTexture(cv);
+      t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    })();
+    const lampGeo = new THREE.SphereGeometry(0.32, 12, 8);
+    const addLamp = (x, y, z, color, intensity, tx, ty, tz) => {
+      const mat = new THREE.MeshStandardMaterial({ color: 0x2a2118, emissive: color, emissiveIntensity: 0 });
+      rig.lampMats.push(mat);
+      const bulb = new THREE.Mesh(lampGeo, mat);
+      bulb.position.set(x, y, z);
+      launchpad.group.add(bulb);
+      const sp = new THREE.SpotLight(color, 0, 300, 0.62, 0.5, 1.7);
+      sp.position.set(x, y, z);
+      sp.target.position.set(tx, ty, tz);
+      launchpad.group.add(sp, sp.target);
+      rig.spots.push({ light: sp, base: intensity });
+      const glow = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: glowTex, color, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending,
+      }));
+      glow.position.set(x, y, z);
+      glow.scale.set(3.2, 3.2, 1);
+      launchpad.group.add(glow);
+      rig.glows.push(glow);
+    };
+    for (const [y, c] of [[20, 0xffa85c], [38, 0xffa85c], [56, 0xffc07a]]) {
+      addLamp(2.4, y + 1.2, -6.6, c, 2000, 0, 10, 0);
+      addLamp(-2.4, y + 1.2, -6.6, c, 2000, 0, 10, 0);
+    }
+    addLamp(16, 2.4, 12, 0xcfe0ff, 1300, 0, 12, 0);
+    addLamp(-16, 2.4, 12, 0xcfe0ff, 1300, 0, 12, 0);
+    addLamp(0, 2.4, -15, 0xffa85c, 800, 0, 10, 0);
+    const poolBase = new THREE.MeshBasicMaterial({
+      map: glowTex, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending,
+    });
+    for (const [x, z, s, c] of [[0, 0, 26, 0xffb46b], [10, 7, 14, 0xcfe0ff], [-10, 7, 14, 0xcfe0ff]]) {
+      const pm = poolBase.clone();
+      pm.color.setHex(c);
+      rig.poolMats.push(pm);
+      const pool = new THREE.Mesh(new THREE.PlaneGeometry(s, s), pm);
+      pool.rotation.x = -Math.PI / 2;
+      pool.position.set(x, 1.28, z);
+      launchpad.group.add(pool);
+    }
+    const moon = new THREE.DirectionalLight(0x9fb8ff, 0);
+    moon.position.set(-0.42 * 400, 0.46 * 400 + 6371000, -0.62 * 400);
+    scene.add(moon);
+    rig.moon = moon;
+  }
+  function applyNight(on) {
+    NIGHT.on = on;
+    environment.sky.material.uniforms.uNight.value = on ? 1 : 0;
+    environment.sun.intensity = on ? 0 : 2.6;
+    environment.hemi.intensity = on ? 0.06 : 0.35;
+    scene.environment = on ? nightProbe : dayProbe;
+    for (const s of rig.spots) s.light.intensity = on ? s.base : 0;
+    for (const m of rig.lampMats) m.emissiveIntensity = on ? 3.2 : 0;
+    for (const g of rig.glows) g.material.opacity = on ? 0.85 : 0;
+    for (const p of rig.poolMats) p.opacity = on ? 0.15 : 0;
+    rig.moon.intensity = on ? 0.22 : 0;
+    POST.uniforms.uBloom.value = on ? 0.85 : 0.55;
+    POST.uniforms.uExposure.value = on ? 1.12 : 1.05;
+    nightBtn.textContent = on ? "☀️ 白天" : "🌙 夜间";
+  }
+  const nightBtn = document.createElement("button");
+  nightBtn.textContent = "🌙 夜间";
+  nightBtn.style.cssText = "position:fixed;top:14px;left:14px;z-index:20;padding:7px 14px;border-radius:10px;background:rgba(13,24,38,.84);border:1px solid rgba(255,255,255,.16);color:#eaf3fa;font-size:13px;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);";
+  nightBtn.addEventListener("click", () => applyNight(!NIGHT.on));
+  document.body.appendChild(nightBtn);
+  if (/[?&#]night=1/.test(location.search + location.hash)) applyNight(true);
+
   // ---- resize (§10.3) ----
   window.addEventListener("resize", () => {
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -3507,6 +3607,10 @@ function init() {
     launchpad.setClampsReleased(state.t >= TIMELINE.T_LIFTOFF);
     effects.updateVisuals(state, ctx);
     environment.update(cameras.camera);
+    if (NIGHT.on) {
+      environment.fog.color.setHex(0x070b14);
+      environment.stars.material.opacity = Math.max(environment.stars.material.opacity, 0.95);
+    }
 
     // HUD telemetry (§11.1)
     const r = Math.hypot(state.x, state.y);
