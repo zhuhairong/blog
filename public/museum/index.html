@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>如果国宝会说话 · 国家文物数字典藏</title>
+<meta name="description" content="以央视《如果国宝会说话》解说词为唯一内容依据，五十件国宝逐句成画，一部流动的中华文明史。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<!-- 博古地图 · 腾讯地图 GL JS 由 app.js 按协议动态注入（file:// 直接离线降级，不加载 SDK；
+     http/https 下先设 window._TMapSecurityConfig（含 __WB_HTTP_PORT__/__WB_TMAP_SECRET__ 占位符）再注入 gljs，
+     注入顺序由代码保证——合规红线不变：前端零密钥、URL 无 key、不调 setConfig、不用 mapStyleId） -->
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="progress" id="progress"></div>
+
+<nav class="nav" id="nav" data-od-id="nav">
+  <div class="brand"><span class="seal">国</span><span>如果国宝会说话</span></div>
+  <div class="links">
+    <a href="#chronicle">文明长卷</a>
+    <a href="#gallery">五十器物</a>
+    <a href="#scene">一句一画</a>
+    <a href="#quotes">金句</a>
+    <a href="#map">博古地图</a>
+  </div>
+  <div class="idx" id="navIdx">01 / 07</div>
+</nav>
+
+<!-- 01 HERO -->
+<header class="hero" id="hero" data-od-id="hero" data-light="false">
+  <div class="hero-bg" id="heroBg"></div>
+  <div class="hero-veil"></div>
+  <div class="hero-ring"></div>
+  <div class="hero-content">
+    <p class="eyebrow reveal">National Treasures · 国家文物数字典藏</p>
+    <h1 class="reveal d1"><span>如果国宝</span><span class="gold">会说话</span></h1>
+    <p class="lead reveal d2">以央视《如果国宝会说话》解说词为唯一内容依据。五十件国宝，逐句成画，一部流动的中华文明史。</p>
+    <p class="hero-quote reveal d3">“我们凝望着最初的凝望，感到另一颗心跨越时空。”</p>
+    <a href="#gallery" class="cta reveal d4">开始细读五十件国宝 <span>↓</span></a>
+    <div class="scroll reveal d4"><i></i>向下滚动，走进五千年</div>
+  </div>
+</header>
+
+<!-- 02 CHRONICLE -->
+<section class="chronicle" id="chronicle" data-od-id="chronicle" data-light="true">
+  <div class="section-tag reveal">CHAPTER 01 — 文明长卷</div>
+  <h2 class="reveal">一条时间的河</h2>
+  <p class="intro reveal">从史前的第一声笛音，到汉家的一束灯火。五十件器物，串起不曾中断的文明。</p>
+  <div class="tl" id="tl">
+    <div class="tl-axis"><div class="tl-axis-fill" id="axisFill"></div></div>
+    <!-- 时间轴各行由 app.js 按 data/era_index.js 的 50 件真实年代分组渲染 -->
+    <div id="tlBody"></div>
+  </div>
+</section>
+
+<!-- 03 GALLERY -->
+<section class="gallery" id="gallery" data-od-id="gallery" data-light="false">
+  <div class="sec-head">
+    <div class="section-tag reveal" style="justify-content:center">CHAPTER 02 — 五十器物</div>
+    <h2 class="reveal">一件一页，一句一画</h2>
+    <p class="intro reveal">点击任一器物，进入它的影像叙事：解说词的每一句，都化作一幅画。五十件，一件不少。</p>
+  </div>
+  <div class="gl-toolbar reveal" id="glToolbar">
+    <input class="gl-search" id="glSearch" type="search" placeholder="搜索名称 / 别名 / 年代 / 馆藏" autocomplete="off" aria-label="搜索文物">
+    <button class="gl-sort" id="glSort" aria-pressed="false">按年代排序</button>
+    <span class="gl-count" id="glCount">当前 50 件</span>
+  </div>
+  <div class="filters reveal" id="filters">
+    <button class="active" data-f="all">全部 <span id="cntAll">50</span></button>
+    <button data-f="青铜">青铜</button>
+    <button data-f="玉器">玉器</button>
+    <button data-f="陶器">陶器</button>
+    <button data-f="金器">金器</button>
+    <button data-f="石刻">石刻</button>
+    <button data-f="织品">织品</button>
+    <button data-f="简牍">简牍</button>
+  </div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<!-- 04 NARRATIVE SAMPLE -->
+<section class="scene" id="scene" data-od-id="scene" data-light="false">
+  <div class="scene-bg" id="sceneBg"></div>
+  <div class="scene-veil"></div>
+  <div class="inner">
+    <div class="kicker reveal">THE STORY · 一句一画</div>
+    <div class="line reveal d1">“地平面，是神秘的镜子。”</div>
+    <div class="leader reveal d2">跪射俑 · 帝国的镜像</div>
+  </div>
+  <div class="sample-tag">滚动进入任意文物，逐句体验解说词如何化作画面</div>
+</section>
+
+<!-- 05 QUOTES -->
+<section class="quotes" id="quotes" data-od-id="quotes" data-light="true">
+  <div class="sec-head">
+    <div class="section-tag reveal">CHAPTER 03 — 金句墙</div>
+    <h2 class="reveal">国宝的最后一句话</h2>
+  </div>
+  <div class="qlist">
+    <div class="qitem reveal"><blockquote>“因为刻骨，所以铭心。”</blockquote><cite>— 殷墟嵌绿松石甲骨</cite></div>
+    <div class="qitem reveal"><blockquote>“太阳神鸟，20克黄金里的宇宙。”</blockquote><cite>— 太阳神鸟金箔</cite></div>
+    <div class="qitem reveal"><blockquote>“六千年仿佛刹那间，村落成了国，符号成了诗，呼唤成了歌。”</blockquote><cite>— 人头壶</cite></div>
+    <div class="qitem reveal"><blockquote>“镜子中，士兵却被赋予恒久的人格和生命。”</blockquote><cite>— 跪射俑</cite></div>
+    <div class="qitem reveal"><blockquote>“这双眼睛穿越五千年，注视着我们。”</blockquote><cite>— 良渚玉琮王</cite></div>
+    <div class="qitem reveal"><blockquote>“逸群绝尘，迅疾如风，与飞鸟为伍，跃步踏上云端。”</blockquote><cite>— 铜奔马</cite></div>
+  </div>
+</section>
+
+<!-- 06 MAP 博古地图（CHAPTER 04） -->
+<section class="bmap" id="map" data-od-id="map" data-light="false">
+  <div class="sec-head">
+    <div class="section-tag reveal">CHAPTER 04 — 博古地图</div>
+    <h2 class="reveal">五十件器物的出土与收藏</h2>
+    <p class="intro reveal">从贾湖到武威，从良渚到金沙。地图上每一点，都是一件国宝最初的来处。</p>
+  </div>
+  <!-- 在线态：腾讯地图 GL JS 容器（固定高度，领土要素仅由有资质地图服务渲染） -->
+  <div class="bmap-stage reveal">
+    <div class="bmap-canvas" id="bmapCanvas"></div>
+    <div class="bmap-legend"><span class="bmap-dot"></span>点击光点，查看该文物的出土/馆藏地</div>
+  </div>
+  <!-- 离线降级态：按省市聚类的馆藏分布卡片（file:// 双击或地图服务不可达时显示） -->
+  <div class="bmap-fallback" id="bmapFallback" hidden>
+    <div class="bmap-fb-head"><span class="bmap-fb-tag">馆藏分布</span><span class="bmap-fb-note">离线视图 · 按省市聚类五十件国宝</span></div>
+    <div class="bmap-groups" id="bmapGroups"></div>
+  </div>
+</section>
+
+<!-- 07 FOOTER -->
+<footer class="footer" data-od-id="footer" data-light="false">
+  <div class="big reveal">让文物<em>开口</em>，让文明<em>流动</em></div>
+  <p class="src reveal">内容逐字依据央视与国家文物局《如果国宝会说话》解说词全文 · 五十件文物均配独立影像叙事页<br>渐显 · 纵深视差 · 明暗展墙切换 · 滚动轴线延展 · 逐句成画</p>
+  <a href="#hero" class="top reveal">回到卷首 ↑</a>
+  <div class="copy">NATIONAL TREASURES · DIGITAL ARCHIVE</div>
+</footer>
+
+
+
+<style>#home-link{position:fixed;top:16px;right:16px;z-index:9999;display:inline-flex;align-items:center;padding:7px 15px;border-radius:10px;background:rgba(13,24,38,.84);border:1px solid rgba(255,255,255,.16);color:#eaf3fa;font-size:13px;text-decoration:none;letter-spacing:1px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);user-select:none;-webkit-user-select:none;}</style>
+<a id="home-link" href="./" title="返回博客主页">🏠 返回博客主页</a>
+<script>if (location.protocol === 'file:') document.getElementById('home-link').href = 'https://zhuhairong.github.io/blog/';</script>
+</body>
+<script src="data.js"></script>
+<script src="data/era_index.js"></script>
+<script src="data/map_points.js"></script>
+<script src="app.js"></script>
+</html>

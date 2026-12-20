@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>国宝精品 · 如果国宝会说话</title>
+<meta name="description" content="逐字依据《如果国宝会说话》解说词，一件文物一种定制叙事。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="showcase.css">
+</head>
+<body class="sc-body">
+
+<div class="sc-progress" id="scProgress"></div>
+<div class="sc-grain" aria-hidden="true"></div>
+
+<nav class="sc-nav" id="scNav">
+  <a class="sc-brand" href="index.html"><span class="seal">国</span><span>如果国宝会说话</span></a>
+  <div class="sc-chapters" id="scChapters"></div>
+  <div class="sc-nav-wrap">
+    <a class="sc-prev" id="scPrev" href="#" title="上一件">←</a>
+    <div class="sc-nav-num" id="scNum">NO.01 <span>/ 50</span></div>
+    <a class="sc-next" id="scNext" href="#" title="下一件">→</a>
+  </div>
+</nav>
+
+<main id="scRoot"></main>
+
+<script src="data.js"></script>
+<script src="data/showcase_scenes.js"></script>
+<script src="showcase.js"></script>
+<style>#home-link{position:fixed;top:16px;right:16px;z-index:9999;display:inline-flex;align-items:center;padding:7px 15px;border-radius:10px;background:rgba(13,24,38,.84);border:1px solid rgba(255,255,255,.16);color:#eaf3fa;font-size:13px;text-decoration:none;letter-spacing:1px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);user-select:none;-webkit-user-select:none;}</style>
+<a id="home-link" href="./" title="返回博客主页">🏠 返回博客主页</a>
+<script>if (location.protocol === 'file:') document.getElementById('home-link').href = 'https://zhuhairong.github.io/blog/';</script>
+</body>
+</html>
